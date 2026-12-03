@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PackProject Version="110">
+    <ProjectName Name="video_timing_generator_v01" Path="C:/WS/C21_VDMA/C21.1_VDMA_HDMI_AD101V20_2025.7/ip_repo_v21/video_timing_generator_v01" Step="0"/>
+    <CompFile Filename="Component.xml"/>
+    <Dependency Filename="Dependency.tcl"/>
+    <Layout Filename="Layout.tcl"/>
+    <AbstractionInfo Count="3">
+        <Library Name="AXI4MM_rtl" Path="C:/Anlogic/TD_6.2.1_Release_6.2.174.248/ip/interface/AXI4_v1_0/AXI4MM_rtl.xml"/>
+        <Library Name="clock_rtl" Path="C:/Anlogic/TD_6.2.1_Release_6.2.174.248/ip/interface/clock_v1_0/clock_rtl.xml"/>
+        <Library Name="clock_rtl" Path="C:/Anlogic/TD_6.2.1_Release_6.2.174.248/ip/interface/clock_v1_0/clock_rtl.xml"/>
+    </AbstractionInfo>
+    <Filesets Path="C:/WS/C21_VDMA/C21.1_VDMA_HDMI_AD101V20_2025.7/ip_repo_v21/video_timing_generator_v01">
+        <Fileset Name="video_timing_generator_v01_files"/>
+    </Filesets>
+    <Ports>
+        <Port Name="aclk" Width="1"/>
+        <Port Name="arst_n" Width="1"/>
+        <Port Name="s_axi_awaddr" Width="13"/>
+        <Port Name="s_axi_awvalid" Width="1"/>
+        <Port Name="s_axi_awready" Width="1"/>
+        <Port Name="s_axi_wdata" Width="32"/>
+        <Port Name="s_axi_wstrb" Width="4"/>
+        <Port Name="s_axi_wvalid" Width="1"/>
+        <Port Name="s_axi_wready" Width="1"/>
+        <Port Name="s_axi_bresp" Width="2"/>
+        <Port Name="s_axi_bvalid" Width="1"/>
+        <Port Name="s_axi_bready" Width="1"/>
+        <Port Name="s_axi_araddr" Width="13"/>
+        <Port Name="s_axi_arvalid" Width="1"/>
+        <Port Name="s_axi_arready" Width="1"/>
+        <Port Name="s_axi_rdata" Width="32"/>
+        <Port Name="s_axi_rresp" Width="2"/>
+        <Port Name="s_axi_rvalid" Width="1"/>
+        <Port Name="s_axi_rready" Width="1"/>
+        <Port Name="ref_clk" Width="1"/>
+        <Port Name="vtg_ce" Width="1"/>
+        <Port Name="vtg_pclk_locked" Width="1"/>
+        <Port Name="vtg_pclk" Width="1"/>
+        <Port Name="vtg_hsync" Width="1"/>
+        <Port Name="vtg_vsync" Width="1"/>
+        <Port Name="vtg_hblank" Width="1"/>
+        <Port Name="vtg_vblank" Width="1"/>
+        <Port Name="vtg_active_video" Width="1"/>
+    </Ports>
+</PackProject>

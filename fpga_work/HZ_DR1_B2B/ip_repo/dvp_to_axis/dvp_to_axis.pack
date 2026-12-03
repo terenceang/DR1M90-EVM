@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PackProject Version="110">
+    <ProjectName Name="dvp_to_axis" Path="C:/WS/xlh_ov5640_vdma_hdmi/ip_repo/dvp_to_axis" Step="0"/>
+    <CompFile Filename="Component.xml"/>
+    <Dependency Filename="Dependency.tcl"/>
+    <Layout Filename="Layout.tcl"/>
+    <AbstractionInfo Count="4">
+        <Library Name="AXIS_rtl" Path="C:/Anlogic/TD_6.2.1_Engineer_6.2.172.242/ip/interface/AXIS_v1_0/AXIS_rtl.xml"/>
+        <Library Name="clock_rtl" Path="C:/Anlogic/TD_6.2.1_Engineer_6.2.172.242/ip/interface/clock_v1_0/clock_rtl.xml"/>
+        <Library Name="reset_rtl" Path="C:/Anlogic/TD_6.2.1_Engineer_6.2.172.242/ip/interface/reset_v1_0/reset_rtl.xml"/>
+        <Library Name="clock_rtl" Path="C:/Anlogic/TD_6.2.1_Engineer_6.2.172.242/ip/interface/clock_v1_0/clock_rtl.xml"/>
+    </AbstractionInfo>
+    <Filesets Path="C:/WS/xlh_ov5640_vdma_hdmi/ip_repo/dvp_to_axis">
+        <Fileset Name="dvp_to_axis_files"/>
+    </Filesets>
+    <Ports>
+        <Port Name="aclk" Width=""/>
+        <Port Name="rst_n" Width=""/>
+        <Port Name="cam_pclk" Width="1"/>
+        <Port Name="cam_vsync" Width="1"/>
+        <Port Name="cam_href" Width="1"/>
+        <Port Name="cam_data" Width="8"/>
+        <Port Name="m_axis_tdata" Width="64"/>
+        <Port Name="m_axis_tvalid" Width="1"/>
+        <Port Name="m_axis_tlast" Width="1"/>
+        <Port Name="m_axis_tready" Width="1"/>
+        <Port Name="s2mm_fsync" Width=""/>
+    </Ports>
+</PackProject>

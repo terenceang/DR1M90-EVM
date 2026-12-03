@@ -1,0 +1,24 @@
+# Vendor archives, SDK tarballs, and tools (too large for GitHub)
+HZ-DR1_EVM/
+
+# Private license files — never commit
+license_for_website/
+*.lic
+
+# Anlogic Tang Dynasty build runs, caches, and logs
+fpga_work/HZ_DR1_B2B/HZ_DR1_B2B_Runs/
+fpga_work/HZ_DR1_B2B/log/
+fpga_work/HZ_DR1_B2B/design_0/.ipName.customize/
+fpga_work/HZ_DR1_B2B/.design.recent
+fpga_work/HZ_DR1_B2B/.recent_user_depot.ini
+fpga_work/HZ_DR1_B2B/11.txt
+fpga_work/HZ_DR1_B2B/22.txt
+
+# Logs and temporary files
+*.log
+*.logw
+*.db
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

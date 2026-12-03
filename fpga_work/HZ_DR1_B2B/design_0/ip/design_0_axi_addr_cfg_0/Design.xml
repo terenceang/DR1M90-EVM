@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ipxact:design xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ipxact="http://www.accellera.org/XMLSchema/IPXACT/1685-2014" xmlns:user="http" xsi:schemaLocation="http://www.accellera.org/XMLSchema/IPXACT/1685-2014 http://www.accellera.org/XMLSchema/IPXACT/1685-2014/index.xsd">
+    <ipxact:vendor>user</ipxact:vendor>
+    <ipxact:library>customized</ipxact:library>
+    <ipxact:name>design_design_0_axi_addr_cfg_0</ipxact:name>
+    <ipxact:version>1.0</ipxact:version>
+    <ipxact:componentInstances>
+        <ipxact:componentInstance>
+            <ipxact:instanceName>axi_addr_cfg_623842a4f9dc_Inst</ipxact:instanceName>
+            <ipxact:componentRef vendor="user" library="module" name="axi_addr_cfg" version="1.0"/>
+            <ipxact:configurableElementValues>
+                <ipxact:configurableElementValue referenceId="C_S_AXI_DATA_WIDTH">32</ipxact:configurableElementValue>
+                <ipxact:configurableElementValue referenceId="C_S_AXI_ADDR_WIDTH">5</ipxact:configurableElementValue>
+            </ipxact:configurableElementValues>
+        </ipxact:componentInstance>
+    </ipxact:componentInstances>
+    <ipxact:adHocConnections>
+        <ipxact:adHocConnection>
+            <ipxact:name>Trans_Length</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="Trans_Length"/>
+                <ipxact:externalPortReference portRef="Trans_Length"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>WR_DDR_Addr_Begin</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="WR_DDR_Addr_Begin"/>
+                <ipxact:externalPortReference portRef="WR_DDR_Addr_Begin"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>WR_DDR_Addr_End</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="WR_DDR_Addr_End"/>
+                <ipxact:externalPortReference portRef="WR_DDR_Addr_End"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>RD_DDR_Addr_Begin</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="RD_DDR_Addr_Begin"/>
+                <ipxact:externalPortReference portRef="RD_DDR_Addr_Begin"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>RD_DDR_Addr_End</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="RD_DDR_Addr_End"/>
+                <ipxact:externalPortReference portRef="RD_DDR_Addr_End"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_ACLK</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_ACLK"/>
+                <ipxact:externalPortReference portRef="S_AXI_ACLK"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_ARESETN</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_ARESETN"/>
+                <ipxact:externalPortReference portRef="S_AXI_ARESETN"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_AWADDR</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_AWADDR"/>
+                <ipxact:externalPortReference portRef="S_AXI_AWADDR"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_AWPROT</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_AWPROT"/>
+                <ipxact:externalPortReference portRef="S_AXI_AWPROT"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_AWVALID</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_AWVALID"/>
+                <ipxact:externalPortReference portRef="S_AXI_AWVALID"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_AWREADY</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_AWREADY"/>
+                <ipxact:externalPortReference portRef="S_AXI_AWREADY"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_WDATA</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_WDATA"/>
+                <ipxact:externalPortReference portRef="S_AXI_WDATA"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_WSTRB</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_WSTRB"/>
+                <ipxact:externalPortReference portRef="S_AXI_WSTRB"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_WVALID</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_WVALID"/>
+                <ipxact:externalPortReference portRef="S_AXI_WVALID"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_WREADY</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_WREADY"/>
+                <ipxact:externalPortReference portRef="S_AXI_WREADY"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_BRESP</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_BRESP"/>
+                <ipxact:externalPortReference portRef="S_AXI_BRESP"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_BVALID</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_BVALID"/>
+                <ipxact:externalPortReference portRef="S_AXI_BVALID"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_BREADY</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_BREADY"/>
+                <ipxact:externalPortReference portRef="S_AXI_BREADY"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_ARADDR</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_ARADDR"/>
+                <ipxact:externalPortReference portRef="S_AXI_ARADDR"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_ARPROT</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_ARPROT"/>
+                <ipxact:externalPortReference portRef="S_AXI_ARPROT"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_ARVALID</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_ARVALID"/>
+                <ipxact:externalPortReference portRef="S_AXI_ARVALID"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_ARREADY</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_ARREADY"/>
+                <ipxact:externalPortReference portRef="S_AXI_ARREADY"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_RDATA</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_RDATA"/>
+                <ipxact:externalPortReference portRef="S_AXI_RDATA"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_RRESP</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_RRESP"/>
+                <ipxact:externalPortReference portRef="S_AXI_RRESP"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_RVALID</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_RVALID"/>
+                <ipxact:externalPortReference portRef="S_AXI_RVALID"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>S_AXI_RREADY</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="axi_addr_cfg_623842a4f9dc_Inst" portRef="S_AXI_RREADY"/>
+                <ipxact:externalPortReference portRef="S_AXI_RREADY"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+    </ipxact:adHocConnections>
+    <ipxact:vendorExtensions>
+        <user:device>DR1M90GEG400</user:device>
+        <user:displayname>axi_addr_cfg</user:displayname>
+        <user:ipGenVersion value="171484 2025/08/11">1.0</user:ipGenVersion>
+    </ipxact:vendorExtensions>
+</ipxact:design>

@@ -1,0 +1,11 @@
+aclk; 1
+rst_n; 1
+cam_pclk; 1
+cam_vsync; 1
+cam_href; 1
+cam_data; 1
+m_axis_tdata; 1
+m_axis_tvalid; 1
+m_axis_tlast; 1
+m_axis_tready; 1
+s2mm_fsync; 1

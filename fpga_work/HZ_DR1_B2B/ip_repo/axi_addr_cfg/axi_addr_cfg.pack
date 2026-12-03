@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PackProject Version="110">
+    <ProjectName Name="axi_addr_cfg" Path="E:/WORK_opensource/HZ_DR1_B2B/C21.1_VDMA_HDMI_AD101V20_2025.7/ip_repo_v21/axi_addr_cfg" Step="0"/>
+    <CompFile Filename="Component.xml"/>
+    <Dependency Filename="Dependency.tcl"/>
+    <Layout Filename="Layout.tcl"/>
+    <AbstractionInfo Count="1">
+        <Library Name="AXI4MM_rtl" Path="D:/Anlogic/TD_5.9.1_DR1_2025.1_151.508/ip/interface/AXI4_v1_0/AXI4MM_rtl.xml"/>
+    </AbstractionInfo>
+    <Filesets Path="E:/WORK/HZ_Z7_100/al_pack/axi_addr_cfg">
+        <Fileset Name="axi_addr_cfg_files"/>
+    </Filesets>
+    <Ports>
+        <Port Name="Trans_Length" Width="32"/>
+        <Port Name="WR_DDR_Addr_Begin" Width="32"/>
+        <Port Name="WR_DDR_Addr_End" Width="32"/>
+        <Port Name="RD_DDR_Addr_Begin" Width="32"/>
+        <Port Name="RD_DDR_Addr_End" Width="32"/>
+        <Port Name="S_AXI_ACLK" Width="1"/>
+        <Port Name="S_AXI_ARESETN" Width="1"/>
+        <Port Name="S_AXI_AWADDR" Width="5"/>
+        <Port Name="S_AXI_AWPROT" Width="3"/>
+        <Port Name="S_AXI_AWVALID" Width="1"/>
+        <Port Name="S_AXI_AWREADY" Width="1"/>
+        <Port Name="S_AXI_WDATA" Width="32"/>
+        <Port Name="S_AXI_WSTRB" Width="4"/>
+        <Port Name="S_AXI_WVALID" Width="1"/>
+        <Port Name="S_AXI_WREADY" Width="1"/>
+        <Port Name="S_AXI_BRESP" Width="2"/>
+        <Port Name="S_AXI_BVALID" Width="1"/>
+        <Port Name="S_AXI_BREADY" Width="1"/>
+        <Port Name="S_AXI_ARADDR" Width="5"/>
+        <Port Name="S_AXI_ARPROT" Width="3"/>
+        <Port Name="S_AXI_ARVALID" Width="1"/>
+        <Port Name="S_AXI_ARREADY" Width="1"/>
+        <Port Name="S_AXI_RDATA" Width="32"/>
+        <Port Name="S_AXI_RRESP" Width="2"/>
+        <Port Name="S_AXI_RVALID" Width="1"/>
+        <Port Name="S_AXI_RREADY" Width="1"/>
+    </Ports>
+</PackProject>

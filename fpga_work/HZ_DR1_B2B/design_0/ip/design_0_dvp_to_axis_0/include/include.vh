@@ -1,0 +1,2 @@
+`define ASYNC_CLK_5f29b08af271
+`define RST_PIN_5f29b08af271

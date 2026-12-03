@@ -1,0 +1,11 @@
+`define F2P_IRQ_Available_02d012f09551
+`define P2F_Reset0_Available_02d012f09551
+`define Master_AXI_GP0_Interface_02d012f09551
+`define Master_AXI_GP1_Interface_02d012f09551
+`define Slave_AXI_HP0_Interface_02d012f09551
+`define Slave_AXI_HP1_Interface_02d012f09551
+`define SD0_cd_Dot_Enable_02d012f09551
+`define UART1_Available_02d012f09551
+`define I2C0_Available_02d012f09551
+`define I2C1_Available_02d012f09551
+`define GPIO_PL_Dot_Enable_02d012f09551

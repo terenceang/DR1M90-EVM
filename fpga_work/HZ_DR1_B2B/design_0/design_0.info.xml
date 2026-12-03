@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ipxact:root xmlns:xsi="http" xmlns:ipxact="http" xmlns:anlogic="http" xsi:schemaLocation="http">
+    <ipxact:compositeFile compositeFileTopName="design_0">
+        <ipxact:fileCollection>
+            <ipxact:file name="ip/design_0_ARM_Processor_System_0/design_0_ARM_Processor_System_0.xml">
+                <ipxact:instanceName>ARM_Processor_System_0</ipxact:instanceName>
+                <ipxact:customTool>use_ps</ipxact:customTool>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_PLL_0/design_0_PLL_0.xml">
+                <ipxact:instanceName>PLL_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_Processor_System_Reset_0/design_0_Processor_System_Reset_0.xml">
+                <ipxact:instanceName>Processor_System_Reset_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_AXI_Matrix_0/design_0_AXI_Matrix_0.xml">
+                <ipxact:instanceName>AXI_Matrix_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_VDMA_0/design_0_VDMA_0.xml">
+                <ipxact:instanceName>VDMA_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_Concat_0/design_0_Concat_0.xml">
+                <ipxact:instanceName>Concat_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_AXI4_Stream_to_Video_Out_0/design_0_AXI4_Stream_to_Video_Out_0.xml">
+                <ipxact:instanceName>AXI4_Stream_to_Video_Out_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_video_timing_generator_v01_1/design_0_video_timing_generator_v01_1.xml">
+                <ipxact:instanceName>video_timing_generator_v01_1</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_AXI_Protocol_Converter_0/design_0_AXI_Protocol_Converter_0.xml">
+                <ipxact:instanceName>AXI_Protocol_Converter_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_AXI_GPIO_0/design_0_AXI_GPIO_0.xml">
+                <ipxact:instanceName>AXI_GPIO_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_axi_addr_cfg_0/design_0_axi_addr_cfg_0.xml">
+                <ipxact:instanceName>axi_addr_cfg_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_AXI_IIC_0/design_0_AXI_IIC_0.xml">
+                <ipxact:instanceName>AXI_IIC_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_AXI_Protocol_Converter_1/design_0_AXI_Protocol_Converter_1.xml">
+                <ipxact:instanceName>AXI_Protocol_Converter_1</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_dvp_to_axis_0/design_0_dvp_to_axis_0.xml">
+                <ipxact:instanceName>dvp_to_axis_0</ipxact:instanceName>
+            </ipxact:file>
+            <ipxact:file name="ip/design_0_Constant_0/design_0_Constant_0.xml">
+                <ipxact:instanceName>Constant_0</ipxact:instanceName>
+            </ipxact:file>
+        </ipxact:fileCollection>
+    </ipxact:compositeFile>
+</ipxact:root>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ipxact:design xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ipxact="http://www.accellera.org/XMLSchema/IPXACT/1685-2014" xmlns:user="http" xsi:schemaLocation="http://www.accellera.org/XMLSchema/IPXACT/1685-2014 http://www.accellera.org/XMLSchema/IPXACT/1685-2014/index.xsd">
+    <ipxact:vendor>user</ipxact:vendor>
+    <ipxact:library>customized</ipxact:library>
+    <ipxact:name>design_design_0_dvp_to_axis_0</ipxact:name>
+    <ipxact:version>1.0</ipxact:version>
+    <ipxact:componentInstances>
+        <ipxact:componentInstance>
+            <ipxact:instanceName>dvp_to_axis_eea3cc6efae6_Inst</ipxact:instanceName>
+            <ipxact:componentRef vendor="user" library="module" name="dvp_to_axis" version="1.0"/>
+            <ipxact:configurableElementValues>
+                <ipxact:configurableElementValue referenceId="HSIZE">800</ipxact:configurableElementValue>
+                <ipxact:configurableElementValue referenceId="VSIZE">480</ipxact:configurableElementValue>
+                <ipxact:configurableElementValue referenceId="RGB_MODE">565</ipxact:configurableElementValue>
+                <ipxact:configurableElementValue referenceId="DATA_WIDTH">64</ipxact:configurableElementValue>
+            </ipxact:configurableElementValues>
+        </ipxact:componentInstance>
+    </ipxact:componentInstances>
+    <ipxact:adHocConnections>
+        <ipxact:adHocConnection>
+            <ipxact:name>aclk</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="aclk"/>
+                <ipxact:externalPortReference portRef="aclk"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>rst_n</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="rst_n"/>
+                <ipxact:externalPortReference portRef="rst_n"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>cam_pclk</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="cam_pclk"/>
+                <ipxact:externalPortReference portRef="cam_pclk"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>cam_vsync</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="cam_vsync"/>
+                <ipxact:externalPortReference portRef="cam_vsync"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>cam_href</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="cam_href"/>
+                <ipxact:externalPortReference portRef="cam_href"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>cam_data</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="cam_data"/>
+                <ipxact:externalPortReference portRef="cam_data"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>m_axis_tdata</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="m_axis_tdata"/>
+                <ipxact:externalPortReference portRef="m_axis_tdata"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>m_axis_tvalid</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="m_axis_tvalid"/>
+                <ipxact:externalPortReference portRef="m_axis_tvalid"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>m_axis_tlast</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="m_axis_tlast"/>
+                <ipxact:externalPortReference portRef="m_axis_tlast"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>m_axis_tready</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="m_axis_tready"/>
+                <ipxact:externalPortReference portRef="m_axis_tready"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+        <ipxact:adHocConnection>
+            <ipxact:name>s2mm_fsync</ipxact:name>
+            <ipxact:portReferences>
+                <ipxact:internalPortReference componentRef="dvp_to_axis_eea3cc6efae6_Inst" portRef="s2mm_fsync"/>
+                <ipxact:externalPortReference portRef="s2mm_fsync"/>
+            </ipxact:portReferences>
+        </ipxact:adHocConnection>
+    </ipxact:adHocConnections>
+    <ipxact:vendorExtensions>
+        <user:device>DR1M90GEG400</user:device>
+        <user:displayname>dvp_to_axis</user:displayname>
+        <user:ipGenVersion value="171484 2025/08/11">1.0</user:ipGenVersion>
+    </ipxact:vendorExtensions>
+</ipxact:design>
