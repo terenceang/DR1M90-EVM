@@ -122,6 +122,21 @@ Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
 5. Add `denyinterfaces can*` to `/etc/dhcpcd.conf`. Without it the network service tries to
    start the CAN ports, which logs an error for each.
 
+6. Copy `sw/linux/splash.sh` to `/etc/profile.d/`. It removes the boot splash when you log
+   in on the HDMI screen and gives its lines back to the console.
+
+## Boot splash
+
+Linux shows `sw/linux/splash.ppm` at the top of the HDMI screen while it boots. To use your
+own picture, replace that file and rebuild the kernel. Keep it to 640x240 or smaller, on a
+black background. With ImageMagick:
+
+```
+convert logo.png -background black -flatten -colors 224 -depth 8 -compress none sw/linux/splash.ppm
+```
+
+To boot without it, add `fbcon=logo-count:0` to `bootargs`.
+
 ## HDMI resolution
 
 At boot the driver reads the display's EDID and uses the first of these that the

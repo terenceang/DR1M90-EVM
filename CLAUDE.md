@@ -27,6 +27,8 @@ all write to `build/`.
 - Kernel options are in `anlogic_dr1m90_defconfig` (in the patch). Build drivers in (`=y`):
   modules are neither built nor installed. A boot should log no warnings; check with
   `dmesg -r | grep -E "^<[0-4]>"`.
+- `sw/linux/splash.ppm` is the boot logo; `build.sh` copies it over the kernel's own. Leave
+  `drivers/video/logo` out when regenerating the kernel patch.
 - `sw/uboot/hz-dr1-evm.patch` does the same for U-Boot commit `617860886d`. The FSBL
   needs no patch; its board setup comes from `hw/HZ_DR1_B2B.hpf`.
 - The default kernel command line is set in `sw/boot/build.sh`. Saved U-Boot settings

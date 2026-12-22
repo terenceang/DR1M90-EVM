@@ -1149,7 +1149,7 @@ index 956caf0f5140..ca579ffe6ab8 100644
  config FB_Q40
  	bool
 diff --git a/drivers/video/fbdev/anlogic-vdmafb.c b/drivers/video/fbdev/anlogic-vdmafb.c
-index 5e94dd743813..274c24902de8 100644
+index 5e94dd743813..12335ca7d6bc 100644
 --- a/drivers/video/fbdev/anlogic-vdmafb.c
 +++ b/drivers/video/fbdev/anlogic-vdmafb.c
 @@ -11,36 +11,111 @@
@@ -1941,7 +1941,7 @@ index 5e94dd743813..274c24902de8 100644
  	ret = fb_alloc_cmap(&info->cmap, 256, 0);
  	if (ret < 0) {
  		dev_err(&pdev->dev, "Failed to allocate color map");
-@@ -250,17 +731,11 @@ static int vdmafb_probe(struct platform_device *pdev)
+@@ -250,16 +731,16 @@ static int vdmafb_probe(struct platform_device *pdev)
  			goto out3;
  	}
  
@@ -1959,11 +1959,15 @@ index 5e94dd743813..274c24902de8 100644
 +	ret = vdmafb_set_par(info);
 +	if (ret)
  		goto out4;
--	}
++
++	/* Boot splash: one logo, centred at the top, unless fbcon=logo-count: says otherwise */
++	if (IS_ENABLED(CONFIG_LOGO) && fb_logo_count < 0) {
++		fb_logo_count = 1;
++		fb_center_logo = true;
+ 	}
  
  	ret = register_framebuffer(info);
- 	if (ret < 0) {
-@@ -269,18 +744,19 @@ static int vdmafb_probe(struct platform_device *pdev)
+@@ -269,18 +750,19 @@ static int vdmafb_probe(struct platform_device *pdev)
  	}
  
  	platform_set_drvdata(pdev, fbdev);
@@ -1988,7 +1992,7 @@ index 5e94dd743813..274c24902de8 100644
  out1:
  	framebuffer_release(info);
  	return ret;
-@@ -291,11 +767,12 @@ static int vdmafb_remove(struct platform_device *pdev)
+@@ -291,11 +773,12 @@ static int vdmafb_remove(struct platform_device *pdev)
  	struct vdmafb_dev *fbdev = platform_get_drvdata(pdev);
  	struct fb_info *info = fbdev->info;
  
@@ -2002,7 +2006,7 @@ index 5e94dd743813..274c24902de8 100644
  		info->screen_base, info->fix.smem_start);
  	framebuffer_release(info);
  	return 0;
-@@ -318,6 +795,7 @@ static struct platform_driver anlogic_vdmafb_driver = {
+@@ -318,6 +801,7 @@ static struct platform_driver anlogic_vdmafb_driver = {
  	.driver = {
  		.name = "anlogic-vdma-fb",
  		.of_match_table = vdmafb_of_match_table,
@@ -2010,11 +2014,33 @@ index 5e94dd743813..274c24902de8 100644
  	},
  };
  
-@@ -326,3 +804,4 @@ module_platform_driver(anlogic_vdmafb_driver);
+@@ -326,3 +810,4 @@ module_platform_driver(anlogic_vdmafb_driver);
  MODULE_DESCRIPTION("Anlogic framebuffer driver");
  MODULE_AUTHOR("Guanghao.zhang <guanghao.zhang@anlogic.com>");
  MODULE_LICENSE("GPL");
 +
+diff --git a/drivers/video/fbdev/core/fbmem.c b/drivers/video/fbdev/core/fbmem.c
+index 221f3cfd13e2..7df552cce7a5 100644
+--- a/drivers/video/fbdev/core/fbmem.c
++++ b/drivers/video/fbdev/core/fbmem.c
+@@ -513,7 +513,7 @@ static int fb_show_logo_line(struct fb_info *info, int rotate,
+ 		while (n && (n * (logo->width + 8) - 8 > xres))
+ 			--n;
+ 		image.dx = (xres - (n * (logo->width + 8) - 8)) / 2;
+-		image.dy = y ?: (yres - logo->height) / 2;
++		image.dy = y;	/* fbcon misplaces its text under a logo that ends low */
+ 	} else {
+ 		image.dx = 0;
+ 		image.dy = y;
+@@ -678,8 +678,6 @@ int fb_prepare_logo(struct fb_info *info, int rotate)
+ 	}
+ 
+ 	height = fb_logo.logo->height;
+-	if (fb_center_logo)
+-		height += (yres - fb_logo.logo->height) / 2;
+ 
+ 	return fb_prepare_extra_logos(info, height, yres);
+ }
 diff --git a/include/linux/dma/anlogic_dma.h b/include/linux/dma/anlogic_dma.h
 index 1c5571b9a533..5cad68982163 100644
 --- a/include/linux/dma/anlogic_dma.h

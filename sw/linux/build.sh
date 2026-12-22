@@ -17,6 +17,7 @@ mkdir -p "$work"; work=$(cd "$work" && pwd)
 cd "$work/linux"
 git checkout -q -f $base && git clean -qfd
 git apply --whitespace=nowarn "$here/hz-dr1-evm.patch"
+cp "$here/splash.ppm" drivers/video/logo/logo_linux_clut224.ppm  # the boot logo
 
 export KBUILD_BUILD_USER=build KBUILD_BUILD_HOST=dr1m90-evm  # keep your names out of the kernel
 export ARCH=arm64 CROSS_COMPILE="$sdk/toolchains/aarch64-linux/bin/aarch64-linux-gnu-"
