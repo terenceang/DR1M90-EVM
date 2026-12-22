@@ -9,6 +9,7 @@ license_for_website/
 hw/HZ_DR1_B2B_Runs/
 hw/log/
 hw/design_0/.ipName.customize/
+hw/design_0/design_0.violation
 hw/.design.recent
 hw/.recent_user_depot.ini
 hw/11.txt
@@ -22,7 +23,6 @@ hw/22.txt
 *.bak
 .DS_Store
 Thumbs.db
-sw/linux/apps/webconsole/webconsole
 
 # Build output
 /build/

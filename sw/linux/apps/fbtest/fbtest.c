@@ -27,7 +27,8 @@ int main(int argc, char **argv)
 	struct fb_var_screeninfo v;
 	struct fb_fix_screeninfo f;
 	int fd = open("/dev/fb0", O_RDWR), n = 0, frames, w = 32;
-	unsigned char *fb, *line;
+	unsigned char *fb, *line, *saved;
+	size_t size;
 
 	if (fd < 0 || ioctl(fd, FBIOGET_VSCREENINFO, &v) || ioctl(fd, FBIOGET_FSCREENINFO, &f)) {
 		perror("/dev/fb0");
@@ -40,10 +41,13 @@ int main(int argc, char **argv)
 	}
 	fb = mmap(NULL, f.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
 	line = malloc(f.line_length);
-	if (fb == MAP_FAILED || !line) {
+	size = (size_t)v.yres * f.line_length;
+	saved = malloc(size);
+	if (fb == MAP_FAILED || !line || !saved) {
 		perror("memory");
 		return 1;
 	}
+	memcpy(saved, fb, size);	/* the console is in frame 0 */
 
 	start = last = now();
 	do {
@@ -76,7 +80,10 @@ int main(int argc, char **argv)
 
 	printf("%ux%u: %.2f frames/s, longest frame %.1f ms\n",
 	       v.xres, v.yres, n / (t - start), worst * 1000);
-	memset(fb, 0, f.smem_len);
+	v.yoffset = v.yres;		/* show another frame while restoring */
+	ioctl(fd, FBIOPAN_DISPLAY, &v);
+	ioctl(fd, FBIO_WAITFORVSYNC, &(int){0});
+	memcpy(fb, saved, size);
 	v.yoffset = 0;
 	return ioctl(fd, FBIOPAN_DISPLAY, &v) ? 1 : 0;
 }

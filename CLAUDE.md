@@ -55,7 +55,7 @@ The PS address map (VDMA, VTG, GPIO, IIC) is in `design_0/design_0.address.xml` 
 
 ## Editing notes
 
-- `design_0/hdl/` and `design_0/ip/` are TD-generated, but `design_0.v` and the VTG IP also have hand edits (`vdma_*`, `vtg_sclk`, `vtg_timing`, `vtg_ctrl`) that are not in the block design. Regenerating them in TD drops those edits; check `git diff` afterwards. `design_0_wrapper.v` is stale (no `vdma_*` ports); `system_top` instantiates `design_0` directly.
+- `design_0/hdl/` and `design_0/ip/` are TD-generated, but `design_0.v` and the VTG IP also have hand edits (`vdma_*`, `vtg_sclk`, `vtg_timing`, `vtg_ctrl`) that are not in the block design. Regenerating them in TD drops those edits; check `git diff` afterwards. `system_top` instantiates `design_0` directly, so TD's `design_0_wrapper.v` is not kept.
 - IP sources live in `ip_repo/`; the copies under `design_0/ip/` are generated from them.
 - New PL clocks need adding to the exclusive clock groups in `constraints/timing.sdc`, which names clocks by full generated hierarchy paths. Those paths change if IP is regenerated.
 - Pins are in `constraints/io.adc`.

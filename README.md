@@ -1,9 +1,9 @@
 # DR1M90-EVM base project
 
 A clean starting point for the **HZ-DR1-EVM** board (Anlogic DR1M90GEG400: two
-Cortex-A35 cores plus FPGA). It boots Linux with an HDMI framebuffer, picks the resolution from the display,
-and shows the boot messages and a login on HDMI (`tty1`) and on the serial port
-(`ttyS0`).
+Cortex-A35 cores plus FPGA). It boots Linux with an HDMI framebuffer at a resolution
+the display supports, and shows the boot messages and a login on HDMI (`tty1`) and on
+the serial port (`ttyS0`).
 
 | HDMI feature | State |
 |---|---|
@@ -26,7 +26,7 @@ hw/                 FPGA project for Tang Dynasty (TD)
   rtl/              system_top.v and the HDMI output (rtl/hdmi)
   constraints/      pins and timing
   sim/              self-checking simulation of rtl/hdmi
-  design_0/         block design: ARM system, VDMA, camera, LCD, GPIO, I2C
+  design_0/         block design: ARM system, VDMA, video clocks, camera, GPIO, I2C
   ip_repo/          custom IP
 sw/
   boot/             builds FSBL, U-Boot, BOOT.bin and the boot script
@@ -174,13 +174,7 @@ boot or when you ask for it.
 A solid dark blue screen means the HDMI output works but no picture data is
 arriving from memory.
 
-## Web console
-
-`sw/linux/apps/webconsole/webconsole.c` offers `/bin/login` over HTTP on port
-7681. It has no encryption, so use it only on a network you trust. Build it with
-`aarch64-linux-gnu-gcc -O2 -Wall webconsole.c -lutil -o webconsole`.
-
 ## Third-party files
 
-Anlogic's IP under `hw/design_0` and `hw/ip_repo` is copyright Anlogic. The kernel and U-Boot patches
-follow the licences of those projects (GPL-2.0).
+Anlogic's IP under `hw/design_0` and `hw/ip_repo` is copyright Anlogic. The kernel and
+U-Boot patches follow the licences of those projects (GPL-2.0).
