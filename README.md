@@ -119,6 +119,9 @@ Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
    vendor's version prints "Can't open blockdev" at boot, and could delete files on a
    drive if unmounting it failed.
 
+5. Add `denyinterfaces can*` to `/etc/dhcpcd.conf`. Without it the network service tries to
+   start the CAN ports, which logs an error for each.
+
 ## HDMI resolution
 
 At boot the driver reads the display's EDID and uses the first of these that the

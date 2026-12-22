@@ -24,6 +24,9 @@ all write to `build/`.
 - `sw/linux/hz-dr1-evm.patch` applies to SDK V1.1 kernel commit
   `799180e4dc84` and contains every kernel change. Edit the kernel in the work dir
   of `build.sh`, then regenerate the patch; `build.sh` resets that tree.
+- Kernel options are in `anlogic_dr1m90_defconfig` (in the patch). Build drivers in (`=y`):
+  modules are neither built nor installed. A boot should log no warnings; check with
+  `dmesg -r | grep -E "^<[0-4]>"`.
 - `sw/uboot/hz-dr1-evm.patch` does the same for U-Boot commit `617860886d`. The FSBL
   needs no patch; its board setup comes from `hw/HZ_DR1_B2B.hpf`.
 - The default kernel command line is set in `sw/boot/build.sh`. Saved U-Boot settings

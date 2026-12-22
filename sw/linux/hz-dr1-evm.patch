@@ -1,8 +1,18 @@
 diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts
-index d3e5b384b646..5b8ffd34ed6f 100644
+index d3e5b384b646..1145dde33998 100644
 --- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts
 +++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts
-@@ -18,52 +18,86 @@ &soc {
+@@ -15,55 +15,96 @@ &memory {
+ };
+ 
+ &soc {
++	/* supplies that the board always has on */
++	vcc_board: regulator-board {
++		compatible = "regulator-fixed";
++		regulator-name = "board";
++		regulator-always-on;
++	};
++
  	leds {
  		compatible = "gpio-leds";
  		led1: led1 {
@@ -32,19 +42,19 @@ index d3e5b384b646..5b8ffd34ed6f 100644
 +			gpios = <&portc 8 GPIO_ACTIVE_HIGH>;
 +			default-state = "off";
 +			status = "okay";
- 		};
++		};
 +		led5: led5 {
 +			gpios = <&portc 9 GPIO_ACTIVE_HIGH>;
 +			default-state = "off";
 +			status = "okay";
-+		};
-+	};
+ 		};
+ 	};
 +	watchdog {
 +		compatible = "linux,wdt-gpio";
 +		gpios = <&portc 10 GPIO_ACTIVE_HIGH>;
 +		hw_algo = "toggle";
 +		hw_margin_ms = <200>;
- 	};
++	};
  
  	keys {
  		compatible = "gpio-keys";
@@ -108,7 +118,7 @@ index d3e5b384b646..5b8ffd34ed6f 100644
  };
  
  &serial1 {
-@@ -72,52 +106,45 @@ &serial1 {
+@@ -72,52 +113,46 @@ &serial1 {
  
  &i2c0 {
  	status = "okay";
@@ -123,11 +133,7 @@ index d3e5b384b646..5b8ffd34ed6f 100644
 +		compatible = "atmel,24c02";
 +		reg = <0x50>;
 +		pagesize = <32>;
-+		status = "okay";
-+	};
-+	pcf8563: rtc@51 {
-+		compatible = "nxp,pcf8563";
-+		reg = <0x51>;
++		vcc-supply = <&vcc_board>;
  		status = "okay";
 -
 -		i2c@2 {
@@ -164,6 +170,11 @@ index d3e5b384b646..5b8ffd34ed6f 100644
 -		};
 -
  	};
++	pcf8563: rtc@51 {
++		compatible = "nxp,pcf8563";
++		reg = <0x51>;
++		status = "okay";
++	};
 +
  };
  
@@ -195,7 +206,7 @@ index d3e5b384b646..5b8ffd34ed6f 100644
  };
  
  &gpio0 {
-@@ -138,7 +165,6 @@ &gpio3 {
+@@ -138,7 +173,6 @@ &gpio3 {
  
  &eqos0 {
  	phy-handle = <&eth_phy1>;
@@ -203,7 +214,7 @@ index d3e5b384b646..5b8ffd34ed6f 100644
  	reset-names = "stmmaceth";
  	status = "okay";
  };
-@@ -172,10 +198,6 @@ &axidmac {
+@@ -172,10 +206,6 @@ &axidmac {
  	status = "okay";
  };
  
@@ -214,7 +225,7 @@ index d3e5b384b646..5b8ffd34ed6f 100644
  &ipmscan0 {
  	status = "okay";
  };
-@@ -200,12 +222,6 @@ &qspi0 {
+@@ -200,12 +230,6 @@ &qspi0 {
  	rx-sample-delay-ns = <5>;
  	status = "okay";
  
@@ -227,7 +238,7 @@ index d3e5b384b646..5b8ffd34ed6f 100644
  	flash0: flash@0 {
  		compatible = "jedec,spi-nor";
  		label = "alspinor";
-@@ -214,10 +230,6 @@ flash0: flash@0 {
+@@ -214,10 +238,6 @@ flash0: flash@0 {
  		spi-rx-bus-width = <4>;
  		spi-max-frequency = <AL_QSPI_MAX_FREQUENCY>;
  	};
@@ -238,7 +249,16 @@ index d3e5b384b646..5b8ffd34ed6f 100644
  };
  
  &spi0 {
-@@ -257,3 +269,15 @@ &adc {
+@@ -248,6 +268,8 @@ &usb_otg0 {
+ 	status = "okay";
+ 	resets = <&reset 0>;
+ 	reset-names = "dwc2";
++	vusb_d-supply = <&vcc_board>;
++	vusb_a-supply = <&vcc_board>;
+ };
+ 
+ &adc {
+@@ -257,3 +279,20 @@ &adc {
  &smcc {
  	status = "disabled";
  };
@@ -252,6 +272,11 @@ index d3e5b384b646..5b8ffd34ed6f 100644
 +
 +&watchdog0 {
 +	rmod = <2>; // RMOD_RESET = 1, RMOD_IRQ = 2
++	/* timeouts in clock cycles: the controller's standard 2^16 to 2^31 */
++	snps,watchdog-tops = <0x10000 0x20000 0x40000 0x80000
++			      0x100000 0x200000 0x400000 0x800000
++			      0x1000000 0x2000000 0x4000000 0x8000000
++			      0x10000000 0x20000000 0x40000000 0x80000000>;
 +	status = "okay";
 +};
 diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
@@ -438,29 +463,127 @@ index 5267c83daed6..27c652528939 100644
  			};
  		};
 diff --git a/arch/arm64/configs/anlogic_dr1m90_defconfig b/arch/arm64/configs/anlogic_dr1m90_defconfig
-index d08bc47dfbff..4f3fb1f4433d 100644
+index d08bc47dfbff..fd652688d2c6 100644
 --- a/arch/arm64/configs/anlogic_dr1m90_defconfig
 +++ b/arch/arm64/configs/anlogic_dr1m90_defconfig
-@@ -199,7 +199,10 @@ CONFIG_INPUT_EVDEV=y
+@@ -93,32 +93,24 @@ CONFIG_NETFILTER=y
+ # CONFIG_NETFILTER_INGRESS is not set
+ CONFIG_CAN=y
+ # CONFIG_WIRELESS is not set
+-CONFIG_PCI=y
+ CONFIG_UEVENT_HELPER=y
+ CONFIG_DEVTMPFS=y
+ CONFIG_DEVTMPFS_MOUNT=y
+ # CONFIG_STANDALONE is not set
+ CONFIG_FW_LOADER_USER_HELPER=y
+ CONFIG_FW_LOADER_COMPRESS=y
+-CONFIG_CONNECTOR=m
+ CONFIG_MTD=y
+-CONFIG_MTD_TESTS=m
+ CONFIG_MTD_CMDLINE_PARTS=y
+ CONFIG_MTD_BLOCK=y
+-CONFIG_MTD_RAW_NAND=y
+-CONFIG_MTD_NAND_PL35X=y
+ CONFIG_MTD_SPI_NOR=y
+ # CONFIG_MTD_SPI_NOR_USE_4K_SECTORS is not set
+-CONFIG_MTD_UBI=y
+ CONFIG_OF_OVERLAY=y
+ CONFIG_OF_CONFIGFS=y
+-CONFIG_PARPORT=m
+ CONFIG_BLK_DEV_LOOP=y
+ CONFIG_BLK_DEV_RAM=y
+ CONFIG_BLK_DEV_RAM_SIZE=65536
+ CONFIG_SRAM=y
+ CONFIG_EEPROM_AT24=y
+-CONFIG_TI_ST=m
+ CONFIG_SCSI=y
+ CONFIG_BLK_DEV_SD=y
+ CONFIG_CHR_DEV_SG=y
+@@ -178,10 +170,8 @@ CONFIG_ANLOGIC_AXI_EMAC=y
+ # CONFIG_NET_VENDOR_SMSC is not set
+ # CONFIG_NET_VENDOR_SOCIONEXT is not set
+ CONFIG_STMMAC_ETH=y
+-CONFIG_STMMAC_SELFTESTS=y
+ CONFIG_DWMAC_DWC_QOS_ETH=y
+ # CONFIG_NET_VENDOR_SUN is not set
+-CONFIG_DWC_XLGMAC=y
+ # CONFIG_NET_VENDOR_TEHUTI is not set
+ # CONFIG_NET_VENDOR_TI is not set
+ # CONFIG_NET_VENDOR_VIA is not set
+@@ -189,7 +179,6 @@ CONFIG_DWC_XLGMAC=y
+ # CONFIG_NET_VENDOR_XILINX is not set
+ CONFIG_MOTORCOMM_8531_PHY=y
+ CONFIG_REALTEK_PHY=y
+-CONFIG_DP83848_PHY=y
+ CONFIG_CAN_ANLOGIC_AXI=y
+ CONFIG_CAN_IPMS_CANFD=y
+ # CONFIG_USB_NET_DRIVERS is not set
+@@ -198,18 +187,9 @@ CONFIG_INPUT_FF_MEMLESS=y
+ CONFIG_INPUT_EVDEV=y
  CONFIG_KEYBOARD_GPIO=y
  CONFIG_KEYBOARD_GPIO_POLLED=y
- CONFIG_KEYBOARD_MATRIX=y
+-CONFIG_KEYBOARD_MATRIX=y
 +CONFIG_INPUT_TOUCHSCREEN=y
 +CONFIG_TOUCHSCREEN_GT9XX=y
  CONFIG_INPUT_MISC=y
-+CONFIG_INPUT_GPIO_BEEPER=y
- CONFIG_SERIO_SERPORT=m
- CONFIG_SERIO_RAW=m
- CONFIG_SERIO_ALTERA_PS2=m
-@@ -255,6 +258,7 @@ CONFIG_DEVFREQ_THERMAL=y
- CONFIG_THERMAL_EMULATION=y
+-CONFIG_SERIO_SERPORT=m
+-CONFIG_SERIO_RAW=m
+-CONFIG_SERIO_ALTERA_PS2=m
+-CONFIG_SERIO_PS2MULT=m
+-CONFIG_SERIO_ARC_PS2=m
+-CONFIG_SERIO_GPIO_PS2=m
+-CONFIG_USERIO=m
+-CONFIG_GAMEPORT=m
+-CONFIG_GAMEPORT_NS558=m
+-CONFIG_GAMEPORT_L4=m
+ CONFIG_LEGACY_PTY_COUNT=16
+ CONFIG_SERIAL_8250=y
+ CONFIG_SERIAL_8250_CONSOLE=y
+@@ -220,24 +200,18 @@ CONFIG_SERIAL_OF_PLATFORM=y
+ CONFIG_SERIAL_ANLOGIC_UARTLITE=y
+ CONFIG_SERIAL_ANLOGIC_UARTLITE_NR_UARTS=2
+ CONFIG_SERIAL_DEV_BUS=y
+-CONFIG_VIRTIO_CONSOLE=y
+ # CONFIG_HW_RANDOM is not set
+-CONFIG_TCG_TPM=y
+ CONFIG_I2C=y
+ CONFIG_I2C_CHARDEV=y
+-CONFIG_I2C_MUX=y
+-CONFIG_I2C_MUX_PCA954x=y
+ CONFIG_I2C_DESIGNWARE_PLATFORM=y
+ CONFIG_I2C_ANLOGIC=y
+ CONFIG_SPI=y
+-CONFIG_SPI_DEBUG=y
+ CONFIG_SPI_DESIGNWARE=y
+ CONFIG_SPI_DW_DMA=y
+ CONFIG_SPI_DW_MMIO=y
+ CONFIG_SPI_ANLOGIC_QSPI=y
+ CONFIG_SPI_ANLOGIC_AXI=y
+ CONFIG_SPI_SPIDEV=y
+-CONFIG_SPI_SLAVE=y
+ CONFIG_PINCTRL=y
+ CONFIG_PINCTRL_ANLOGIC_DR1X=y
+ CONFIG_GPIOLIB=y
+@@ -245,30 +219,29 @@ CONFIG_GPIO_SYSFS=y
+ CONFIG_GPIO_ANLOGIC_FPGA=y
+ CONFIG_GPIO_DWAPB=y
+ CONFIG_POWER_RESET_RESTART=y
+-CONFIG_CHARGER_MANAGER=y
+ # CONFIG_HWMON is not set
+ CONFIG_THERMAL=y
+ CONFIG_THERMAL_STATISTICS=y
+ CONFIG_THERMAL_GOV_FAIR_SHARE=y
+ CONFIG_THERMAL_GOV_BANG_BANG=y
+ CONFIG_DEVFREQ_THERMAL=y
+-CONFIG_THERMAL_EMULATION=y
  CONFIG_WATCHDOG=y
  CONFIG_DW_WATCHDOG=y
 +CONFIG_ANLOGIC_SOFT_REBOOT=y
  CONFIG_REGULATOR=y
++CONFIG_REGULATOR_FIXED_VOLTAGE=y
  # CONFIG_MEDIA_CEC_SUPPORT is not set
  CONFIG_MEDIA_SUPPORT=y
-@@ -262,13 +266,14 @@ CONFIG_VIDEO_FIXED_MINOR_RANGES=y
+ CONFIG_VIDEO_FIXED_MINOR_RANGES=y
  CONFIG_MEDIA_USB_SUPPORT=y
  CONFIG_USB_VIDEO_CLASS=y
  CONFIG_V4L_PLATFORM_DRIVERS=y
@@ -471,12 +594,28 @@ index d08bc47dfbff..4f3fb1f4433d 100644
  CONFIG_FB_TILEBLITTING=y
 -CONFIG_FB_SIMPLE=y
  CONFIG_FB_ANLOGIC=y
- CONFIG_ANLOGIC_DYNCLK=y
-+CONFIG_FB_SIMPLE=y
+-CONFIG_ANLOGIC_DYNCLK=y
  CONFIG_FRAMEBUFFER_CONSOLE=y
  CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
  CONFIG_LOGO=y
-@@ -298,6 +303,7 @@ CONFIG_MMC_SDHCI_OF_DWCMSHC=y
+@@ -281,49 +254,34 @@ CONFIG_USB_ULPI_BUS=y
+ CONFIG_USB=y
+ # CONFIG_USB_PCI is not set
+ CONFIG_USB_ANNOUNCE_NEW_DEVICES=y
+-CONFIG_USB_MON=y
+ CONFIG_USB_OHCI_HCD=y
+ CONFIG_USB_OHCI_HCD_PLATFORM=y
+-CONFIG_USB_ACM=m
+-CONFIG_USB_WDM=m
+ CONFIG_USB_STORAGE=y
+ CONFIG_USB_UAS=y
+ CONFIG_USB_DWC2=y
+ CONFIG_MMC=y
+-CONFIG_MMC_TEST=y
+-CONFIG_MMC_DEBUG=y
+ CONFIG_MMC_SDHCI=y
+ CONFIG_MMC_SDHCI_PLTFM=y
+ CONFIG_MMC_SDHCI_OF_DWCMSHC=y
  CONFIG_NEW_LEDS=y
  CONFIG_LEDS_CLASS=y
  CONFIG_LEDS_GPIO=y
@@ -484,20 +623,96 @@ index d08bc47dfbff..4f3fb1f4433d 100644
  CONFIG_LEDS_TRIGGERS=y
  CONFIG_LEDS_TRIGGER_TIMER=y
  CONFIG_LEDS_TRIGGER_HEARTBEAT=y
-@@ -305,12 +311,10 @@ CONFIG_LEDS_TRIGGER_GPIO=y
+ CONFIG_LEDS_TRIGGER_GPIO=y
  CONFIG_LEDS_TRIGGER_DEFAULT_ON=y
  CONFIG_RTC_CLASS=y
- CONFIG_RTC_DRV_DS1307=y
+-CONFIG_RTC_DRV_DS1307=y
 +CONFIG_RTC_DRV_PCF8563=y
  CONFIG_DMADEVICES=y
- CONFIG_DMADEVICES_DEBUG=y
- CONFIG_PL330_DMA=y
+-CONFIG_DMADEVICES_DEBUG=y
+-CONFIG_PL330_DMA=y
 -CONFIG_ANLOGIC_DMA=y
 -CONFIG_AXI_DMA=y
 -CONFIG_AXI_VDMA=y
  CONFIG_DW_DMAC=y
- CONFIG_DMATEST=y
+-CONFIG_DMATEST=y
  CONFIG_SYNC_FILE=y
+-CONFIG_SW_SYNC=y
+ CONFIG_UDMABUF=y
+ CONFIG_UIO=y
+ CONFIG_UIO_PDRV_GENIRQ=y
+ CONFIG_UIO_DMEM_GENIRQ=y
+ CONFIG_UIO_AL_GENERIC=y
+-CONFIG_VIRTIO_BALLOON=y
+-CONFIG_VIRTIO_INPUT=y
+-CONFIG_VIRTIO_MMIO=y
+-CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES=y
+ # CONFIG_VHOST_MENU is not set
+ CONFIG_ANLOGIC_CRP=y
+ CONFIG_ANLOGIC_DR1X90_CRP=y
+@@ -335,15 +293,12 @@ CONFIG_RPMSG_CHAR=y
+ CONFIG_RPMSG_CTRL=y
+ CONFIG_RPMSG_VIRTIO=y
+ CONFIG_PM_DEVFREQ=y
+-CONFIG_MEMORY=y
+-CONFIG_PL353_SMC=y
+ CONFIG_IIO=y
+ CONFIG_ANLOGIC_ADC=y
+ CONFIG_PWM=y
+ CONFIG_PWM_CADENCE=y
+ CONFIG_RESET_ANLOGIC=y
+ CONFIG_GENERIC_PHY=y
+-CONFIG_DAX=y
+ CONFIG_FPGA=y
+ CONFIG_FPGA_MGR_DR1M90_FPGA=y
+ CONFIG_FPGA_BRIDGE=y
+@@ -358,7 +313,6 @@ CONFIG_TMPFS_POSIX_ACL=y
+ CONFIG_HUGETLBFS=y
+ # CONFIG_EFIVAR_FS is not set
+ CONFIG_JFFS2_FS=y
+-CONFIG_UBIFS_FS=y
+ CONFIG_NFS_FS=y
+ # CONFIG_NFS_V2 is not set
+ CONFIG_NFS_V3_ACL=y
+@@ -372,37 +326,20 @@ CONFIG_ENCRYPTED_KEYS=y
+ # CONFIG_SECURITYFS is not set
+ CONFIG_LSM="lockdown,yama,integrity,apparmor"
+ CONFIG_CRYPTO_RSA=y
+-CONFIG_CRYPTO_DES=m
+ CONFIG_CRYPTO_ECB=y
+-CONFIG_CRYPTO_CHACHA20POLY1305=m
+-CONFIG_CRYPTO_CCM=m
+-CONFIG_CRYPTO_BLAKE2B=m
+-CONFIG_CRYPTO_MICHAEL_MIC=m
+ CONFIG_CRYPTO_SHA1=y
+-CONFIG_CRYPTO_SHA3=m
+-CONFIG_CRYPTO_XXHASH=m
+ CONFIG_CRYPTO_ANSI_CPRNG=y
+-CONFIG_CRYPTO_DEV_CCREE=m
+-CONFIG_CRYPTO_DEV_AMLOGIC_GXL=m
+ CONFIG_CRC_T10DIF=y
+-CONFIG_LIBCRC32C=m
+ CONFIG_DMA_CMA=y
+ CONFIG_PRINTK_TIME=y
+-CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT=y
++CONFIG_DEBUG_INFO_NONE=y
+ CONFIG_FRAME_WARN=1024
+ CONFIG_MAGIC_SYSRQ=y
+ CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x0
+ CONFIG_MAGIC_SYSRQ_SERIAL_SEQUENCE="Anlogic"
+ CONFIG_DEBUG_FS=y
+-CONFIG_PAGE_POISONING=y
+-CONFIG_DEBUG_WX=y
+-CONFIG_SCHED_STACK_END_CHECK=y
+ CONFIG_SOFTLOCKUP_DETECTOR=y
+-CONFIG_SCHEDSTATS=y
+ CONFIG_RCU_CPU_STALL_TIMEOUT=60
+ # CONFIG_RCU_TRACE is not set
+ # CONFIG_FTRACE is not set
+ # CONFIG_STRICT_DEVMEM is not set
+-CONFIG_TEST_BPF=m
+-CONFIG_TEST_BLACKHOLE_DEV=m
+-CONFIG_MEMTEST=y
 diff --git a/drivers/dma/anlogic/anlogic_dma.c b/drivers/dma/anlogic/anlogic_dma.c
 index 7e04222fe710..6c2939f77e13 100644
 --- a/drivers/dma/anlogic/anlogic_dma.c
@@ -879,11 +1094,37 @@ index 000000000000..bdf65f68fe61
 +MODULE_DESCRIPTION("GPIO Beeper driver with character device");
 +MODULE_LICENSE("GPL");
 \ No newline at end of file
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index 9f9555546350..ab78d9b12428 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -1078,7 +1078,7 @@ static void stmmac_mac_link_up(struct phylink_config *config,
+ 		reg_val |= (new_phase & PHASE_ADJ_MASK) << PHASE_ADJ_OFFSET;
+ 		writel(reg_val, reg_addr);
+ 	} else {
+-		dev_warn(&phy->mdio.dev, "No phase adjustment register defined\n");
++		dev_dbg(&phy->mdio.dev, "No phase adjustment register defined\n");
+ 	}
+ #endif
+ 
+diff --git a/drivers/soc/anlogic/anl_soc.c b/drivers/soc/anlogic/anl_soc.c
+index 72f7409023ef..7fe8d8f75000 100644
+--- a/drivers/soc/anlogic/anl_soc.c
++++ b/drivers/soc/anlogic/anl_soc.c
+@@ -3,7 +3,7 @@
+ 
+ static int __init anl_display_ver(void)
+ {
+-	printk("*** anlogic linux version: %s ***\n", ANLOGIC_REL_VER);
++	pr_info("*** anlogic linux version: %s ***\n", ANLOGIC_REL_VER);
+ 	return 0;
+ }
+ early_initcall(anl_display_ver);
 diff --git a/drivers/video/fbdev/Kconfig b/drivers/video/fbdev/Kconfig
-index 956caf0f5140..8e10292b61eb 100644
+index 956caf0f5140..ca579ffe6ab8 100644
 --- a/drivers/video/fbdev/Kconfig
 +++ b/drivers/video/fbdev/Kconfig
-@@ -371,6 +371,20 @@ config FB_APOLLO
+@@ -371,6 +371,23 @@ config FB_APOLLO
  	default y
  	select FB_CFB_FILLRECT
  	select FB_CFB_IMAGEBLIT
@@ -891,6 +1132,9 @@ index 956caf0f5140..8e10292b61eb 100644
 +	config FB_ANLOGIC
 + tristate "Anlogic frame buffer support"
 +	depends on FB
++	select FB_CFB_FILLRECT
++	select FB_CFB_COPYAREA
++	select FB_CFB_IMAGEBLIT
 +	default n
 +	select ANLOGIC_DMA
 +	select AXI_DMA
