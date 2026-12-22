@@ -26,3 +26,4 @@ sw/linux/apps/webconsole/webconsole
 
 # Build output
 /build/
+sw/linux/apps/fbtest/fbtest

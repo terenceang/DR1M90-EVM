@@ -281,7 +281,7 @@ index d3e5b384b646..9065ee383279 100644
 +};
 \ No newline at end of file
 diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
-index 2a83cf3c6be7..73e84d8b1709 100644
+index 2a83cf3c6be7..6a08cf360d74 100644
 --- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
 +++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
 @@ -73,9 +73,11 @@ axi_gpio1: gpio@1f1000000 {
@@ -307,7 +307,7 @@ index 2a83cf3c6be7..73e84d8b1709 100644
  	};
  
  	axi_i2c1: axi_i2c@1f1030000 {
-@@ -153,25 +155,128 @@ axi_qspi0: spi@80000000 {
+@@ -153,27 +155,60 @@ axi_qspi0: spi@80000000 {
  		al-spi-mode = <0>;
  		al-spi-memory = <3>;
  	};
@@ -335,95 +335,27 @@ index 2a83cf3c6be7..73e84d8b1709 100644
 +	// 			anlogic,datawidth = <64>; 
 +	// 		};
 +	// 	};
-+vdmafb@80100000 {                         // base address is from td project
++vdmafb@80100000 {
 +		compatible = "anlogic,vdmafb";
-+		reg = <0x0 0x80100000 0x0 0x1000>;    // base address is from td project, range is:0x1000
-+		dmas = <&axi_vdma0 0>;                // The name must match the name in the soc_plat_pl.dtsi(included in hpf), especially when using multiple VDMA.
++		reg = <0x0 0x80100000 0x0 0x1000>,          // timing generator
++		      <0x0 0x80101000 0x0 0x1000>;          // pixel clock PLL
++		dmas = <&axi_vdma0 0>;                      // name must match soc_plat_pl.dtsi
 +		dma-names = "vdma";
-+		pixel-format = "RGB888";
 +		ddc-i2c-bus = <&i2c1>;                      // HDMI DDC (schematic IIC2)
 +		hpd-gpios = <&portc 11 GPIO_ACTIVE_HIGH>;   // PL GPIO 11
-+		display-timings {
-+			native-mode = <&timing_1280x720>; // Resolution selection 
-+			timing_800x480: timing0 {
-+				clock-frequency = <25000000>;
-+				hactive = <800>;
-+				vactive = <480>;
-+				hback-porch = <30>;
-+				hfront-porch = <80>;
-+				hsync-len = <10>;
-+				vback-porch = <10>;
-+				vfront-porch = <25>;
-+				vsync-len = <5>;
-+				hsync-active = <0>;
-+				vsync-active = <0>;
-+				de-active = <1>;
-+				pixelclk-active = <0>;
-+			};
-+			timing_1920x1080: timing1 {
-+				clock-frequency = <150000000>;
-+				hactive = <1920>;
-+				vactive = <1080>;
-+				hback-porch = <148>;
-+				hfront-porch = <88>;
-+				hsync-len = <44>;
-+				vback-porch = <36>;
-+				vfront-porch = <4>;
-+				vsync-len = <5>;
-+				hsync-active = <0>;
-+				vsync-active = <0>;
-+				de-active = <1>;
-+				pixelclk-active = <0>;
-+			};
-+			timing_1280x720: timing2 {
-+				clock-frequency = <75000000>;
-+				hactive = <1280>;
-+				vactive = <720>;
-+				hback-porch = <220>;
-+				hfront-porch = <110>;
-+				hsync-len = <40>;
-+				vback-porch = <20>;
-+				vfront-porch = <5>;
-+				vsync-len = <5>;
-+				hsync-active = <0>;
-+				vsync-active = <0>;
-+				de-active = <1>;
-+				pixelclk-active = <0>;
-+			};
-+			timing_800x600: timing3 {
-+				clock-frequency = <40000000>;
-+				hactive = <800>;
-+				vactive = <600>;
-+				hback-porch = <88>;
-+				hfront-porch = <40>;
-+				hsync-len = <128>;
-+				vback-porch = <23>;
-+				vfront-porch = <1>;
-+				vsync-len = <4>;
-+				hsync-active = <0>;
-+				vsync-active = <0>;
-+				de-active = <1>;
-+				pixelclk-active = <0>;
-+			};
-+		};
 +	};
  
 -	axi_vdma0: axivdma@80002000 {
-+axi_dynclk@80101000 {                  // base address = vdmafb base address + 0x1000
-+	compatible = "anlogic,dynclk";    
-+	reg = <0x0 0x80101000 0x0 0x1000>; // base address = vdmafb base address + 0x1000, range = 0x1000
-+	refclk = <50000000>;			   // ref clock frequency
-+	expclk = <25000000>;              // Pixel clock frequency
-+};
-+	
 +	axi_vdma0: axivdma@80200000 {
  		compatible = "anlogic,axi-vdma";
  		#dma-cells = <1>;
 -		reg = <0x0 0x80002000 0x0 0x10000 >;
 +		reg = <0x0 0x80200000 0x0 0x10000 >;
  		interrupt-parent = <&gic>;
- 		interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>, <GIC_SPI 82 IRQ_TYPE_EDGE_RISING>;
- 		anlogic,num-fstores = <0x5>;
+-		interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>, <GIC_SPI 82 IRQ_TYPE_EDGE_RISING>;
+-		anlogic,num-fstores = <0x5>;
++		interrupts = <GIC_SPI 82 IRQ_TYPE_LEVEL_HIGH>, <GIC_SPI 83 IRQ_TYPE_LEVEL_HIGH>;
++		anlogic,num-fstores = <0x4>;
  		anlogic,flush-fsync = <0x1>;
  		anlogic,addrwidth = <0x20>;
 -		status = "disabled";
@@ -432,16 +364,20 @@ index 2a83cf3c6be7..73e84d8b1709 100644
 -		dma-channel@80002000 {
 +		dma-channel@80200000 {
  			compatible = "anlogic,axi-vdma-mm2s-channel";
- 			interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>;
+-			interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>;
++			interrupts = <GIC_SPI 82 IRQ_TYPE_LEVEL_HIGH>;
  			anlogic,datawidth = <0x20>;
  		} ;
  
 -		dma-channel@80002030 {
 +		dma-channel@80200030 {
  			compatible = "anlogic,axi-vdma-s2mm-channel";
- 			interrupts = <GIC_SPI 82 IRQ_TYPE_EDGE_RISING>;
+-			interrupts = <GIC_SPI 82 IRQ_TYPE_EDGE_RISING>;
++			interrupts = <GIC_SPI 83 IRQ_TYPE_LEVEL_HIGH>;
  			anlogic,datawidth = <0x20>;
-@@ -311,3 +416,4 @@ axi_ethernet_eth_phy0: phy@1 {
+ 		} ;
+ 	} ;
+@@ -311,3 +346,4 @@ axi_ethernet_eth_phy0: phy@1 {
  		};
  	};
  };
@@ -611,6 +547,75 @@ index d08bc47dfbff..48de109394f5 100644
  CONFIG_DW_DMAC=y
  CONFIG_DMATEST=y
  CONFIG_SYNC_FILE=y
+diff --git a/drivers/dma/anlogic/anlogic_dma.c b/drivers/dma/anlogic/anlogic_dma.c
+index 7e04222fe710..6c2939f77e13 100644
+--- a/drivers/dma/anlogic/anlogic_dma.c
++++ b/drivers/dma/anlogic/anlogic_dma.c
+@@ -659,6 +659,7 @@ static int anlogic_dma_probe(struct platform_device *pdev)
+ 		al_dev->desc_ops = axivdma_init.desc_ops;
+ 		dma_cap_set(DMA_SLAVE, al_dev->common.cap_mask);
+ 		dma_cap_set(DMA_PRIVATE, al_dev->common.cap_mask);
++		dma_cap_set(DMA_REPEAT, al_dev->common.cap_mask);
+ 		dev_info(&pdev->dev, "Anlogic AXI VDMA Engine Driver Probed\n");
+ #endif
+ 	}
+diff --git a/drivers/dma/anlogic/axi-vdma.c b/drivers/dma/anlogic/axi-vdma.c
+index 21023d6eaff9..c06eb49447a6 100644
+--- a/drivers/dma/anlogic/axi-vdma.c
++++ b/drivers/dma/anlogic/axi-vdma.c
+@@ -227,6 +227,8 @@ anlogic_axivdma_prep_interleaved(struct dma_chan *dchan,
+ 	if (!desc)
+ 		return NULL;
+ 
++	/* the hardware repeats a frame by itself: call back after each one */
++	desc->cyclic = !!(flags & DMA_PREP_REPEAT);
+ 	dma_async_tx_descriptor_init(&desc->async_tx, &chan->common);
+ 	desc->async_tx.tx_submit = anlogic_dma_tx_submit;
+ 	async_tx_ack(&desc->async_tx);
+@@ -494,6 +496,43 @@ int anlogic_vdma_channel_set_config(struct dma_chan *dchan,
+ }
+ EXPORT_SYMBOL(anlogic_vdma_channel_set_config);
+ 
++/*
++ * Load the address of a further frame store. Call it on a stopped channel, before
++ * the transfer that sets up frame store 0; that transfer makes them all take effect.
++ */
++void anlogic_vdma_set_frame(struct dma_chan *dchan, unsigned int frame,
++			    dma_addr_t addr)
++{
++	struct anlogic_dma_chan *chan = to_anlogic_chan(dchan);
++
++	if (WARN_ON(frame >= chan->num_frms))
++		return;
++	if (chan->ext_addr)
++		vdma_desc_write_64(chan, ANLOGIC_VDMA_REG_START_ADDRESS_64(frame),
++				   lower_32_bits(addr), upper_32_bits(addr));
++	else
++		vdma_desc_write(chan, ANLOGIC_VDMA_REG_START_ADDRESS(frame), addr);
++}
++EXPORT_SYMBOL(anlogic_vdma_set_frame);
++
++/* Switch a parked MM2S channel to another frame store, from the next frame on */
++void anlogic_vdma_park(struct dma_chan *dchan, unsigned int frame)
++{
++	struct anlogic_dma_chan *chan = to_anlogic_chan(dchan);
++	unsigned long flags;
++	u32 reg;
++
++	if (WARN_ON(frame >= chan->num_frms))
++		return;
++	spin_lock_irqsave(&chan->lock, flags);
++	reg = dma_read(chan, ANLOGIC_DMA_REG_PARK_PTR);
++	reg &= ~ANLOGIC_DMA_PARK_PTR_RD_REF_MASK;
++	reg |= frame << ANLOGIC_DMA_PARK_PTR_RD_REF_SHIFT;
++	dma_write(chan, ANLOGIC_DMA_REG_PARK_PTR, reg);
++	spin_unlock_irqrestore(&chan->lock, flags);
++}
++EXPORT_SYMBOL(anlogic_vdma_park);
++
+ struct anlogic_dma_init axivdma_init = {
+ 	.dma_ops = {
+ 		.device_alloc_chan_resources = anlogic_axivdma_alloc_chan_resources,
 diff --git a/drivers/leds/Kconfig b/drivers/leds/Kconfig
 index 509d03eb3e8d..1b5c26c4030d 100644
 --- a/drivers/leds/Kconfig
@@ -948,459 +953,19 @@ index 956caf0f5140..8e10292b61eb 100644
  
  config FB_Q40
  	bool
-diff --git a/drivers/video/fbdev/anlogic-dynclk.c b/drivers/video/fbdev/anlogic-dynclk.c
-index 61cb99d2a87b..a1712e3d94d1 100644
---- a/drivers/video/fbdev/anlogic-dynclk.c
-+++ b/drivers/video/fbdev/anlogic-dynclk.c
-@@ -1,162 +1,319 @@
- // SPDX-License-Identifier: GPL-2.0
- /*
-- * Anlogic dynamic clock Driver
-+ * Anlogic dynamic clock Driver - Simplified version (Fractional divider only, Single channel PLL)
-  *
-  * Copyright (c) 2025 anlogic Technologies Co., Ltd.
-+ * 20250913 suport simplified fractional mode
-  */
- 
-+
- #include <linux/module.h>
- #include <linux/platform_device.h>
- #include <linux/io.h>
- #include <linux/of.h>
-+#include <linux/delay.h>
-+
-+// PLL register address definitions
-+#define PLL_N_ADDR              0x04    // N divider coefficient register address
-+#define PLL_M_ADDR              0x12    // M divider coefficient register address
-+#define PLL_M_FRAC_LOW_ADDR     0x10    // M divider fractional part low 8 bits register address
-+#define PLL_M_FRAC_HIGH_ADDR    0x11    // M divider fractional part high 4 bits register address
-+#define PLL_C0_DIV_ADDR         0x27    // C0 divider register address
-+#define PLL_C0_DUTY_ADDR        0x24    // C0 duty cycle register address
-+
-+
-+// bus address offset definitions
-+#define PLL_BASE_ADDR           0x00    // PLL base address offset
-+#define PLL_OUTPUT_CTRL_ADDR    0x0C    // Output clock path control register address
-+#define PLL_LOCK_STATUS_ADDR    0x08    // PLL lock status register address
- 
--#define CHECK_MAX (2000 * 1000)
--#define CHECK_MIN (800  * 1000)
--#define DIV_MAX 128
-+// PLL parameter definitions - optimized for higher VCO
-+#define PLL_VCO_MIN_HZ      800000000UL   // VCO minimum frequency (Hz)
-+#define PLL_VCO_MAX_HZ      2000000000UL  // VCO maximum frequency (Hz)
-+#define PLL_VCO_PREFERRED_MIN_HZ  1600000000UL  // Preferred VCO minimum for better performance
-+#define PLL_N_MIN           1             // N divider minimum value
-+#define PLL_N_MAX           127           // N divider maximum value
-+#define PLL_M_INT_MIN       3             // M divider integer part minimum value
-+#define PLL_M_INT_MAX       126           // M divider integer part maximum value
-+#define PLL_C_MIN           1             // C divider minimum value
-+#define PLL_C_MAX           128           // C divider maximum value
-+#define FRAC_PRECISION      4096          // 12-bit fractional precision (2^12)
-+#define MIN_DUTY_CYCLES     4             // Minimum duty cycles for reasonable duty ratio
- 
--#define PLL_DIV			0x04
--#define PLL_MUL			0x12
--#define PLL_DUTY		0x24
--#define PLL_OUT_DIV		0x27
-+// PLL register write macro
-+#define pll_write_reg(base, reg, val) do { \
-+    printk("PLL write: reg=0x%02x, value=0x%02x\n", (reg), (val)); \
-+    writel(((val) | ((reg<<8)&0xff00)), (base) ); \
-+} while(0)
- 
- struct dynclk_dev {
--	struct platform_device *pdev;
--	void __iomem *base;
--	unsigned int refclk;
--	unsigned int expclk;
-+    struct platform_device *pdev;
-+    void __iomem *base;
-+    unsigned int refclk;  // Hz unit
-+    unsigned int expclk;  // Hz unit
- };
- 
--static int dynclk_set(struct dynclk_dev *clkdev)
--{
--	unsigned int clk_m = 1, clk_n = 1;
--	unsigned int clk_div = 0;
--	unsigned int best_m = 0, best_n = 0, best_d = 0;
--	unsigned int best_deep = 0;
--	unsigned int best_clko = 0, best_check = 0;
--
--	unsigned int check_best = 0;
--
--	unsigned int refclk = (unsigned int)(clkdev->refclk / 1000);
--	unsigned int expclk = (unsigned int)(clkdev->expclk / 1000);
--	void __iomem *base = clkdev->base;
--
--	while (check_best == 0) {
--		if ((refclk * clk_m / clk_n > CHECK_MIN)
--		&& (refclk * clk_m / clk_n < CHECK_MAX)) {
--			for (clk_div = 2; clk_div <= DIV_MAX; clk_div++) {
--				best_clko = refclk * clk_m / clk_n / clk_div;
--				if (best_clko == expclk) {
--					best_m = clk_m;
--					best_n = clk_n;
--					best_d = clk_div;
--					best_deep = best_check;
--					check_best = 1;
--					break;
--				}
--				if (best_clko > expclk)
--					best_check = best_clko - expclk;
--				else
--					best_check = expclk - best_clko;
--
--				if (best_check < best_deep) {
--					best_m    = clk_m;
--					best_n    = clk_n;
--					best_d    = clk_div;
--					best_deep = best_check;
--				}
--			}
--			if (clk_n == DIV_MAX) {
--				if (clk_m == DIV_MAX)
--					break;
--				clk_n = 1;
--				clk_m++;
--			} else {
--				clk_n++;
--			}
--		} else {
--			if (clk_n == DIV_MAX) {
--				if (clk_m == DIV_MAX)
--					break;
--				clk_n = 1;
--				clk_m++;
--			} else {
--				clk_n++;
--			}
--		}
--	}
--	dev_info(&clkdev->pdev->dev, "vco, m, n, div, %d, %d, %d, %d\r\n",
--		refclk * best_m / best_n / 1000, best_m, best_n, best_d);
--
--	writel((PLL_DIV << 8) + ((best_n - 1) & 0xff), base);
--	writel((PLL_MUL << 8) + ((best_m - 1) & 0xff), base);
--	writel((PLL_DUTY << 8) + (((best_d + 1) / 2) & 0xff), base);
--	writel((PLL_OUT_DIV << 8) + ((best_d - 1) & 0xff), base);
--
--	return 0;
-+// PLL configuration structure
-+typedef struct {
-+    unsigned long clk_in_hz;        // Input clock frequency (Hz)
-+    unsigned long clk_out_hz;       // Output clock frequency (Hz)
-+    
-+    // Calculated PLL parameters
-+    int n_div;                      // N divider value
-+    int m_div_int;                  // M divider integer part
-+    int m_div_frac;                 // M divider fractional part (0-4095)
-+    int c_div;                      // C divider value
-+    unsigned long vco_freq_hz;      // VCO frequency (Hz)
-+    unsigned long actual_clk_out_hz;// Actual output frequency (Hz)
-+    int error_ppm;                  // Error in parts per million
-+    int duty_ratio_percent;         // Duty ratio as percentage
-+} pll_config_t;
-+
-+//******************************************************************************
-+// Function name : calculate_pll_params_simplified
-+// Function      : Calculate PLL parameters using simplified fractional approach
-+//                 VCO and M are scaled by 4096 to handle fractional calculations
-+//******************************************************************************
-+static int calculate_pll_params_simplified(pll_config_t *config) {
-+    int n, c;
-+    int best_n = 0, best_c = 0, best_m_scaled = 0;
-+    int best_error = INT_MAX;
-+    
-+    if (config == NULL) {
-+        return -1;
-+    }
-+
-+    printk("Simplified PLL calculation: input=%lu Hz, target=%lu Hz\n", 
-+           config->clk_in_hz, config->clk_out_hz);
-+
-+    // Try all possible N and C combinations
-+    for (n = PLL_N_MIN; n <= PLL_N_MAX; n++) {
-+        for (c = PLL_C_MIN; c <= PLL_C_MAX; c++) {
-+            // Calculate required VCO frequency (scaled by 4096)
-+            // VCO = clk_out * C * 4096
-+            unsigned long long vco_scaled = (unsigned long long)config->clk_out_hz * c * FRAC_PRECISION;
-+            
-+            // Calculate M value (scaled by 4096)
-+            // M_scaled = VCO_scaled * N / clk_in
-+            unsigned long long m_scaled = (vco_scaled * n) / config->clk_in_hz;
-+            
-+            // Check M range: M_int should be between PLL_M_INT_MIN and PLL_M_INT_MAX
-+            int m_int = (int)(m_scaled / FRAC_PRECISION);
-+            int m_frac = (int)(m_scaled % FRAC_PRECISION);
-+            
-+            if (m_int < PLL_M_INT_MIN || m_int > PLL_M_INT_MAX) {
-+                continue;
-+            }
-+            
-+            // Calculate actual VCO frequency
-+            // VCO = clk_in * (M_int + M_frac/4096) / N
-+            unsigned long long actual_vco_hz = (config->clk_in_hz * m_scaled) / ((unsigned long long)n * FRAC_PRECISION);
-+            
-+            // Check VCO frequency range
-+            if (actual_vco_hz < PLL_VCO_MIN_HZ || actual_vco_hz > PLL_VCO_MAX_HZ) {
-+                continue;
-+            }
-+            
-+            // Calculate actual output frequency
-+            unsigned long long actual_out_hz = actual_vco_hz / c;
-+            
-+            // Calculate error in PPM
-+            unsigned long long diff = (actual_out_hz > config->clk_out_hz) ? 
-+                                     (actual_out_hz - config->clk_out_hz) : 
-+                                     (config->clk_out_hz - actual_out_hz);
-+            int error_ppm = (int)((diff * 1000000ULL) / config->clk_out_hz);
-+            
-+            // Quality scoring: prefer higher VCO and reasonable C divider
-+            int quality_score = 0;
-+            if (actual_vco_hz > PLL_VCO_PREFERRED_MIN_HZ) quality_score += 100;
-+            if (c >= MIN_DUTY_CYCLES) quality_score += 50;
-+            if (c % 2 == 0) quality_score += 25; // Bonus for even C divider
-+            
-+            // Select best solution: minimize error, then maximize quality
-+            bool is_better = false;
-+            if (error_ppm < best_error) {
-+                is_better = true;
-+            } else if (error_ppm == best_error && quality_score > 0) {
-+                is_better = true;
-+            }
-+            
-+            if (is_better) {
-+                best_error = error_ppm;
-+                best_n = n;
-+                best_c = c;
-+                best_m_scaled = (int)m_scaled;
-+                
-+                // Early exit for excellent solutions
-+                if (error_ppm <= 10) {
-+                    break;
-+                }
-+            }
-+        }
-+        
-+        // Early exit for excellent solutions
-+        if (best_error <= 10) {
-+            break;
-+        }
-+    }
-+
-+    // Check if we found a valid solution
-+    if (best_n == 0 || best_c == 0 || best_m_scaled == 0) {
-+        printk("Failed to find valid PLL parameters\n");
-+        return -1;
-+    }
-+
-+    // Extract integer and fractional parts from scaled M value
-+    config->n_div = best_n;
-+    config->c_div = best_c;
-+    config->m_div_int = best_m_scaled / FRAC_PRECISION;  // Integer part
-+    config->m_div_frac = best_m_scaled % FRAC_PRECISION; // Fractional part (0-4095)
-+    
-+    // Calculate final results
-+    unsigned long long m_total_scaled = (unsigned long long)config->m_div_int * FRAC_PRECISION + config->m_div_frac;
-+    config->vco_freq_hz = (config->clk_in_hz * m_total_scaled) / ((unsigned long long)config->n_div * FRAC_PRECISION);
-+    config->actual_clk_out_hz = config->vco_freq_hz / config->c_div;
-+    config->error_ppm = best_error;
-+    config->duty_ratio_percent = (config->c_div % 2 == 0) ? 50 : ((config->c_div + 1) * 50) / config->c_div;
-+
-+    printk("PLL parameters calculated successfully:\n");
-+    return 0;
- }
- 
--static int dynclk_probe(struct platform_device *pdev)
--{
--	struct dynclk_dev *clkdev;
--	int ret;
-+//******************************************************************************
-+// Function name : dynclk_set
-+// Function      : Configure PLL with simplified calculation method
-+//******************************************************************************
-+static int dynclk_set(struct dynclk_dev *clkdev) {
-+    pll_config_t pll_config;
-+    void __iomem *base = clkdev->base;
-+    unsigned int best_duty;
-+    unsigned int frac_low, frac_high;
-+    
-+    memset(&pll_config, 0, sizeof(pll_config));
-+    
-+    // Configure input and output frequencies
-+    pll_config.clk_in_hz = clkdev->refclk;
-+    pll_config.clk_out_hz = clkdev->expclk;
-+    
-+    // Calculate PLL parameters with simplified method
-+    if (calculate_pll_params_simplified(&pll_config) != 0) {
-+        dev_err(&clkdev->pdev->dev, "Unable to find suitable PLL configuration\n");
-+        return -EINVAL;
-+    }
-+    
-+    dev_info(&clkdev->pdev->dev, "PLL config: VCO=%lu Hz, N=%d, M=%d.%04d, C=%d\n",
-+        pll_config.vco_freq_hz, pll_config.n_div, pll_config.m_div_int, 
-+        (pll_config.m_div_frac * 10000) / FRAC_PRECISION, pll_config.c_div);
-+    
-+    dev_info(&clkdev->pdev->dev, "Output: expected=%u Hz, actual=%lu Hz, error=%d ppm, duty=%d%%\n",
-+        clkdev->expclk, pll_config.actual_clk_out_hz, pll_config.error_ppm,
-+        pll_config.duty_ratio_percent);
-+    
-+    // Disable output before configuration
-+    writel(0x0, base + PLL_OUTPUT_CTRL_ADDR);
-+    
-+    // Write PLL registers in optimal order
-+    pll_write_reg(base, PLL_N_ADDR, (pll_config.n_div - 1) & 0xff);
-+    
-+    // Write M integer part with enable bit (bit 7)
-+    pll_write_reg(base, PLL_M_ADDR, ((pll_config.m_div_int - 1) | 0x80) & 0xff);
-+    
-+    // Write M fractional part
-+    frac_low = pll_config.m_div_frac & 0xFF;
-+    frac_high = (pll_config.m_div_frac >> 8) & 0x0F;
-+    pll_write_reg(base, PLL_M_FRAC_LOW_ADDR, frac_low);
-+    pll_write_reg(base, PLL_M_FRAC_HIGH_ADDR, frac_high);
-+    
-+    // Write C divider and optimized duty cycle
-+    pll_write_reg(base, PLL_C0_DIV_ADDR, (pll_config.c_div - 1) & 0xff);
-+    
-+    // Calculate optimal duty cycle value
-+    if (pll_config.c_div % 2 == 0) {
-+        best_duty = pll_config.c_div / 2;  // Perfect 50% for even dividers
-+    } else {
-+        best_duty = (pll_config.c_div + 1) / 2;  // Close to 50% for odd dividers
-+    }
-+    pll_write_reg(base, PLL_C0_DUTY_ADDR, (best_duty) & 0xff);
-+    
-+    // Small delay to allow PLL to stabilize
-+    for (int i = 0; i < 100; i++) {
-+        udelay(10);
-+        // Check lock status
-+        if (readl(base + PLL_LOCK_STATUS_ADDR) & 0x1) {
-+            break;
-+        }
-+    }
-+    // Enable single channel output
-+    writel(0x1, base + PLL_OUTPUT_CTRL_ADDR);
-+    
-+    dev_info(&clkdev->pdev->dev, "PLL configured successfully\n");
-+    
-+    return 0;
-+}
- 
--	clkdev = kzalloc(sizeof(*clkdev), GFP_KERNEL);
--	if (!clkdev)
--		return -ENOMEM;
-+static int dynclk_probe(struct platform_device *pdev) {
-+    struct dynclk_dev *clkdev;
-+    int ret = 0;
- 
--	clkdev->pdev = pdev;
--	clkdev->base = devm_platform_ioremap_resource(pdev, 0);
--	if (!clkdev->base) {
--		dev_err(&pdev->dev, "Get base address error");
--		goto out;
--	}
-+    clkdev = kzalloc(sizeof(*clkdev), GFP_KERNEL);
-+    if (!clkdev)
-+        return -ENOMEM;
- 
--	ret = of_property_read_u32(pdev->dev.of_node, "refclk", &clkdev->refclk);
--	if (ret != 0) {
--		dev_err(&pdev->dev, "Get dt refclk error");
--		goto out;
--	}
-+    clkdev->pdev = pdev;
-+    clkdev->base = devm_platform_ioremap_resource(pdev, 0);
-+    if (IS_ERR(clkdev->base)) {
-+        dev_err(&pdev->dev, "Failed to get base address\n");
-+        ret = PTR_ERR(clkdev->base);
-+        goto out;
-+    }
- 
--	ret = of_property_read_u32(pdev->dev.of_node, "expclk", &clkdev->expclk);
--	if (ret != 0) {
--		dev_err(&pdev->dev, "Get dt expclk error");
--		goto out;
--	}
-+    ret = of_property_read_u32(pdev->dev.of_node, "refclk", &clkdev->refclk);
-+    if (ret != 0) {
-+        dev_err(&pdev->dev, "Failed to read refclk property\n");
-+        goto out;
-+    }
- 
--	dynclk_set(clkdev);
-+    ret = of_property_read_u32(pdev->dev.of_node, "expclk", &clkdev->expclk);
-+    if (ret != 0) {
-+        dev_err(&pdev->dev, "Failed to read expclk property\n");
-+        goto out;
-+    }
-+
-+    dev_info(&pdev->dev, "Dynamic clock driver: input=%u Hz, output=%u Hz\n",
-+             clkdev->refclk, clkdev->expclk);
-+
-+    ret = dynclk_set(clkdev);
- 
- out:
--	kfree(clkdev);
--	return 0;
-+    kfree(clkdev);
-+    return ret;
- }
- 
--static int dynclk_remove(struct platform_device *pdev)
--{
--	return 0;
-+static int dynclk_remove(struct platform_device *pdev) {
-+    return 0;
- }
- 
--static void dynclk_shutdown(struct platform_device *pdev)
--{
--
-+static void dynclk_shutdown(struct platform_device *pdev) {
-+    // PLL shutdown logic
- }
- 
- static const struct of_device_id dynclk_of_match_table[] = {
--	{ .compatible = "anlogic,dynclk", },
--	{ /* end of table */ },
-+    { .compatible = "anlogic,dynclk", },
-+    { /* end of table */ },
- };
- 
- static struct platform_driver anlogic_dynclk_driver = {
--	.probe = dynclk_probe,
--	.remove = dynclk_remove,
--	.shutdown = dynclk_shutdown,
--	.driver = {
--		.name = "anlogic-dynclk",
--		.of_match_table = dynclk_of_match_table,
--	},
-+    .probe = dynclk_probe,
-+    .remove = dynclk_remove,
-+    .shutdown = dynclk_shutdown,
-+    .driver = {
-+        .name = "anlogic-dynclk",
-+        .of_match_table = dynclk_of_match_table,
-+    },
- };
- 
- module_platform_driver(anlogic_dynclk_driver);
- 
--MODULE_DESCRIPTION("Anlogic dynamic clk driver");
-+MODULE_DESCRIPTION("Anlogic dynamic clock driver - Simplified Fractional Mode");
- MODULE_AUTHOR("Guanghao.zhang <guanghao.zhang@anlogic.com>");
- MODULE_LICENSE("GPL");
 diff --git a/drivers/video/fbdev/anlogic-vdmafb.c b/drivers/video/fbdev/anlogic-vdmafb.c
-index 5e94dd743813..97a35d841b09 100644
+index 5e94dd743813..274c24902de8 100644
 --- a/drivers/video/fbdev/anlogic-vdmafb.c
 +++ b/drivers/video/fbdev/anlogic-vdmafb.c
-@@ -15,12 +15,28 @@
+@@ -11,36 +11,111 @@
+ #include <linux/of_dma.h>
+ #include "anlogic-vtc.h"
+ #include <linux/dma/anlogic_dma.h>
+-#include <video/videomode.h>
  #include <linux/delay.h>
- #include <video/of_videomode.h>
- #include <video/of_display_timing.h>
+-#include <video/of_videomode.h>
+-#include <video/of_display_timing.h>
++#include <linux/iopoll.h>
 +#include <linux/gpio/consumer.h>
 +#include <linux/i2c.h>
 +#include <linux/interrupt.h>
@@ -1413,6 +978,10 @@ index 5e94dd743813..97a35d841b09 100644
  	struct platform_device *pdev;
  	struct dma_chan *vdma;
  	void __iomem *vtc_base;
++	void __iomem *pll_base;
++	const struct vdmafb_mode *mode;	/* what the hardware shows now */
++	wait_queue_head_t vsync;
++	u32 frames;			/* counts displayed frames */
 +
 +	struct i2c_adapter *ddc;
 +	struct gpio_desc *hpd;
@@ -1425,41 +994,410 @@ index 5e94dd743813..97a35d841b09 100644
 +	char monitor[14];
  };
  
- static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
-@@ -58,7 +74,6 @@ static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
- 	tx_desc = dmaengine_prep_interleaved_dma(fbdev->vdma, xt, DMA_PREP_INTERRUPT);
+-static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
++/*
++ * Pixel clock = 50 MHz * m / c. The HDMI serializer needs 5 times that, so c is
++ * a multiple of 20; m keeps the VCO (50 MHz * m) within 800-2000 MHz.
++ */
++struct vdmafb_mode {
++	struct fb_videomode fb;
++	u8 m, c;
++	u8 vic;		/* CTA-861 code, 0 if none */
++	bool manual;	/* never chosen from EDID */
++};
++
++#define VDMAFB_MODE(x, y, hz, khz, hfp, hs, hbp, vfp, vs, vbp, pol)		\
++	.fb = { .xres = x, .yres = y, .refresh = hz,			\
++		.pixclock = KHZ2PICOS(khz),				\
++		.right_margin = hfp, .hsync_len = hs, .left_margin = hbp, \
++		.lower_margin = vfp, .vsync_len = vs, .upper_margin = vbp, \
++		.sync = pol, .vmode = FB_VMODE_NONINTERLACED }
++#define VDMAFB_POS	(FB_SYNC_HOR_HIGH_ACT | FB_SYNC_VERT_HIGH_ACT)
++
++/* In order of preference; the first is used when there is no EDID */
++static const struct vdmafb_mode vdmafb_modes[] = {
++	{ VDMAFB_MODE(1280, 720, 60, 75000, 110, 40, 220, 5, 5, 20, VDMAFB_POS),
++	  .m = 30, .c = 20, .vic = 4 },
++	{ VDMAFB_MODE(1024, 768, 60, 65000, 24, 136, 160, 3, 6, 29, 0),
++	  .m = 26, .c = 20 },
++	{ VDMAFB_MODE(800, 600, 60, 40000, 40, 128, 88, 1, 4, 23, VDMAFB_POS),
++	  .m = 32, .c = 40 },
++	{ VDMAFB_MODE(640, 480, 60, 25000, 16, 96, 48, 10, 2, 33, 0),
++	  .m = 20, .c = 40, .vic = 1 },
++	{ VDMAFB_MODE(1920, 1080, 30, 75000, 88, 44, 148, 4, 5, 36, VDMAFB_POS),
++	  .m = 30, .c = 20, .vic = 34, .manual = true },
++	/* LCD panels */
++	{ VDMAFB_MODE(800, 480, 52, 25000, 80, 10, 30, 25, 5, 10, 0),
++	  .m = 20, .c = 40, .manual = true },
++};
++#define VDMAFB_FRAMES	3	/* for page flipping; the VDMA has 4 frame stores */
++#define VDMAFB_MAX_SIZE	(1920 * 1080 * 3 * VDMAFB_FRAMES)
++
++static char *mode;
++module_param(mode, charp, 0444);
++MODULE_PARM_DESC(mode, "Resolution such as 1024x768; default is from the EDID");
++
++static const struct vdmafb_mode *vdmafb_find_mode(u32 xres, u32 yres)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(vdmafb_modes); i++)
++		if (vdmafb_modes[i].fb.xres == xres &&
++		    vdmafb_modes[i].fb.yres == yres)
++			return &vdmafb_modes[i];
++	return NULL;
++}
++
++/* called by the VDMA driver after every frame */
++static void vdmafb_frame_done(void *data)
++{
++	struct vdmafb_dev *fbdev = data;
++
++	WRITE_ONCE(fbdev->frames, fbdev->frames + 1);
++	wake_up_all(&fbdev->vsync);
++}
++
++static int vdmafb_vdma_start(struct vdmafb_dev *fbdev)
+ {
+ 	struct device *dev = &fbdev->pdev->dev;
+ 	struct fb_info *info = fbdev->info;
+ 	struct dma_interleaved_template *xt;
+ 	struct dma_async_tx_descriptor *tx_desc;
+-	struct anlogic_vdma_config config;
+-	size_t xt_size = sizeof(*xt) + sizeof(struct data_chunk);
+-
+-	fbdev->vdma = of_dma_request_slave_channel(dev->of_node, "vdma");
+-	if (IS_ERR(fbdev->vdma)) {
+-		dev_err(dev, "Failed to request vdma channel");
+-		return PTR_ERR(fbdev->vdma);
+-	}
+-
+-	dmaengine_terminate_all(fbdev->vdma);
++	struct anlogic_vdma_config config = {
++		.park = 1,
++		.coalesc = 1,	/* interrupt after every frame */
++	};
++	int i;
+ 
+-	xt = kmalloc(xt_size, GFP_KERNEL);
++	xt = kzalloc(struct_size(xt, sgl, 1), GFP_KERNEL);
+ 	if (!xt)
+ 		return -ENOMEM;
+ 
+@@ -55,58 +130,101 @@ static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
+ 	xt->dst_inc = 0;
+ 	xt->dst_sgl = 0;
+ 
+-	tx_desc = dmaengine_prep_interleaved_dma(fbdev->vdma, xt, DMA_PREP_INTERRUPT);
++	tx_desc = dmaengine_prep_interleaved_dma(fbdev->vdma, xt,
++				DMA_PREP_INTERRUPT | DMA_PREP_REPEAT);
++	kfree(xt);
  	if (!tx_desc) {
  		dev_err(dev, "Failed to prepare DMA descriptor");
 -		kfree(xt);
- 		dma_release_channel(fbdev->vdma);
- 		return -1;
+-		dma_release_channel(fbdev->vdma);
+-		return -1;
++		return -ENOMEM;
  	}
-@@ -69,7 +84,6 @@ static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
  
+-	config.frm_cnt_en = 0;
+-	config.park = 0;
++	tx_desc->callback = vdmafb_frame_done;
++	tx_desc->callback_param = fbdev;
++
+ 	anlogic_vdma_channel_set_config(fbdev->vdma, &config);
+ 
++	for (i = 1; i < VDMAFB_FRAMES; i++)
++		anlogic_vdma_set_frame(fbdev->vdma, i, info->fix.smem_start +
++				       i * info->fix.line_length * info->var.yres);
  	dmaengine_submit(tx_desc);
  	dma_async_issue_pending(fbdev->vdma);
 -	kfree(xt);
  
  	return 0;
  }
-@@ -206,6 +220,266 @@ static int vdmafb_fbinfo_init(struct vdmafb_dev *fbdev, struct videomode *vmode)
+ 
+-static int vdmafb_vtc_init(struct vdmafb_dev *fbdev, struct videomode *vmode)
+-{
+-	void __iomem *vtc_base = fbdev->vtc_base;
++/* PLL registers, UG1206 table 4-1. Dividers are stored minus one. */
++#define PLL_DRP		0x00	/* [15:8] address, [7:0] data */
++#define PLL_LOCK	0x08
++#define PLL_CTRL	0x0c	/* [0] outputs on, [8] reset */
+ 
+-	writel(0x0, vtc_base + VTC_RESET);
+-	udelay(10);
+-	writel(vmode->hfront_porch, vtc_base + VTC_HFRONT);
+-	writel(vmode->hactive, vtc_base + VTC_HACTIVE);
+-	writel(vmode->hsync_len, vtc_base + VTC_HSYNC);
+-	writel(vmode->hback_porch, vtc_base + VTC_HBACK);
++static void vdmafb_pll_write(struct vdmafb_dev *fbdev, u8 reg, u8 val)
++{
++	writel(reg << 8 | val, fbdev->pll_base + PLL_DRP);
++	readl(fbdev->pll_base + PLL_DRP);
++	udelay(1);
++}
+ 
+-	writel(vmode->vfront_porch, vtc_base + VTC_VFRONT);
+-	writel(vmode->vactive, vtc_base + VTC_VACTIVE);
+-	writel(vmode->vsync_len, vtc_base + VTC_VSYNC);
+-	writel(vmode->vback_porch, vtc_base + VTC_VBACK);
++static int vdmafb_pll_set(struct vdmafb_dev *fbdev, const struct vdmafb_mode *m)
++{
++	u8 c1 = m->c / 5;
++	u32 lock;
++	int ret;
+ 
+-	writel(0x1, vtc_base + VTC_RESET);
++	writel(0, fbdev->pll_base + PLL_CTRL);
++	vdmafb_pll_write(fbdev, 0x04, 0);		/* reference / 1 */
++	vdmafb_pll_write(fbdev, 0x12, m->m - 1);	/* feedback, no fraction */
++	vdmafb_pll_write(fbdev, 0x27, m->c - 1);	/* C0: pixel clock */
++	vdmafb_pll_write(fbdev, 0x24, m->c / 2);
++	vdmafb_pll_write(fbdev, 0x2b, c1 - 1);		/* C1: serial clock */
++	vdmafb_pll_write(fbdev, 0x28, c1 / 2);
+ 
+-	return 0;
++	writel(BIT(8), fbdev->pll_base + PLL_CTRL);
++	udelay(10);
++	writel(0, fbdev->pll_base + PLL_CTRL);
++	udelay(10);
++	ret = readl_poll_timeout(fbdev->pll_base + PLL_LOCK, lock, lock & 1,
++				 10, 20000);
++	writel(1, fbdev->pll_base + PLL_CTRL);
++	return ret;
+ }
+ 
+-static int vdmafb_get_timing_dt(struct vdmafb_dev *fbdev, struct videomode *vmode)
++/* The stream clock must run while the VDMA stops, so stop the VDMA first */
++static int vdmafb_set_mode(struct vdmafb_dev *fbdev, const struct vdmafb_mode *m)
+ {
+-	struct device *dev = &fbdev->pdev->dev;
++	const struct fb_videomode *fb = &m->fb;
++	void __iomem *vtc_base = fbdev->vtc_base;
++	u32 ctrl = 1;
+ 	int ret;
+ 
+-	ret = of_get_videomode(dev->of_node, vmode, OF_USE_NATIVE_MODE);
+-	if (ret < 0) {
+-		dev_err(dev, "Failed to get videomode from DT");
++	dmaengine_terminate_all(fbdev->vdma);
++	writel(0, vtc_base + VTC_RESET);
++	udelay(10);
++	fbdev->mode = NULL;
++
++	ret = vdmafb_pll_set(fbdev, m);
++	if (ret) {
++		dev_err(&fbdev->pdev->dev, "pixel clock did not lock\n");
+ 		return ret;
+ 	}
+ 
+-	return 0;
++	writel(fb->right_margin, vtc_base + VTC_HFRONT);
++	writel(fb->xres, vtc_base + VTC_HACTIVE);
++	writel(fb->hsync_len, vtc_base + VTC_HSYNC);
++	writel(fb->left_margin, vtc_base + VTC_HBACK);
++	writel(fb->lower_margin, vtc_base + VTC_VFRONT);
++	writel(fb->yres, vtc_base + VTC_VACTIVE);
++	writel(fb->vsync_len, vtc_base + VTC_VSYNC);
++	writel(fb->upper_margin, vtc_base + VTC_VBACK);
++	if (fb->sync & FB_SYNC_HOR_HIGH_ACT)
++		ctrl |= BIT(1);
++	if (fb->sync & FB_SYNC_VERT_HIGH_ACT)
++		ctrl |= BIT(2);
++	writel(ctrl, vtc_base + VTC_RESET);
++
++	ret = vdmafb_vdma_start(fbdev);
++	if (!ret)
++		fbdev->mode = m;
++	return ret;
+ }
+ 
+ static int vdmafb_setcolreg(unsigned int regno, unsigned int red,
+@@ -125,96 +243,444 @@ static int vdmafb_setcolreg(unsigned int regno, unsigned int red,
  	return 0;
  }
  
++static void vdmafb_fill_var(struct fb_var_screeninfo *var,
++	const struct vdmafb_mode *m)
++{
++	fb_videomode_to_var(var, &m->fb);
++	var->xres_virtual = var->xres;
++	var->yres_virtual = var->yres * VDMAFB_FRAMES;
++	var->xoffset = 0;
++	var->yoffset = 0;
++	var->bits_per_pixel = 24;
++	var->grayscale = 0;
++	var->nonstd = 0;
++	var->red = (struct fb_bitfield){ .offset = 16, .length = 8 };
++	var->green = (struct fb_bitfield){ .offset = 8, .length = 8 };
++	var->blue = (struct fb_bitfield){ .offset = 0, .length = 8 };
++	var->transp = (struct fb_bitfield){};
++}
++
++/* Only the resolution can be chosen; the rest follows from the table */
+ static int vdmafb_check_var(struct fb_var_screeninfo *var,
+ 	struct fb_info *fb_info)
+ {
+-	struct fb_var_screeninfo *fb_var = &fb_info->var;
++	const struct vdmafb_mode *m = vdmafb_find_mode(var->xres, var->yres);
++
++	u32 yoffset = var->yoffset;
++
++	if (!m)
++		return -EINVAL;
++	vdmafb_fill_var(var, m);
++	if (yoffset % var->yres == 0 && yoffset < var->yres_virtual)
++		var->yoffset = yoffset;
++	return 0;
++}
++
++static int vdmafb_set_par(struct fb_info *info)
++{
++	struct vdmafb_dev *fbdev = info->par;
++	const struct vdmafb_mode *m = vdmafb_find_mode(info->var.xres,
++						       info->var.yres);
++
++	if (!m)
++		return -EINVAL;
++	if (m == fbdev->mode)
++		return 0;
++	info->fix.line_length = m->fb.xres * 3;
++	info->fix.ypanstep = m->fb.yres;	/* whole frames only */
++	memset(info->screen_base, 0, VDMAFB_MAX_SIZE);
++	return vdmafb_set_mode(fbdev, m);
++}
++
++static int vdmafb_pan_display(struct fb_var_screeninfo *var, struct fb_info *info)
++{
++	struct vdmafb_dev *fbdev = info->par;
+ 
+-	memcpy(var, fb_var, sizeof(struct fb_var_screeninfo));
++	if (!fbdev->mode)
++		return -EIO;
++	anlogic_vdma_park(fbdev->vdma, var->yoffset / info->var.yres);
+ 	return 0;
+ }
+ 
++static int vdmafb_ioctl(struct fb_info *info, unsigned int cmd, unsigned long arg)
++{
++	struct vdmafb_dev *fbdev = info->par;
++	u32 now = READ_ONCE(fbdev->frames);
++	long ret;
++
++	if (cmd != FBIO_WAITFORVSYNC)
++		return -ENOTTY;
++	ret = wait_event_interruptible_timeout(fbdev->vsync,
++			READ_ONCE(fbdev->frames) != now, HZ / 10);
++	return ret < 0 ? ret : ret ? 0 : -ETIMEDOUT;
++}
++
+ static const struct fb_ops vdmafb_ops = {
+ 	.owner = THIS_MODULE,
+ 	.fb_setcolreg = vdmafb_setcolreg,
+ 	.fb_check_var = vdmafb_check_var,
++	.fb_set_par = vdmafb_set_par,
++	.fb_pan_display = vdmafb_pan_display,
++	.fb_ioctl = vdmafb_ioctl,
+ 	.fb_fillrect = cfb_fillrect,
+ 	.fb_copyarea = cfb_copyarea,
+ 	.fb_imageblit = cfb_imageblit,
+ };
+ 
+-static int vdmafb_fbinfo_init(struct vdmafb_dev *fbdev, struct videomode *vmode)
++static int vdmafb_fbinfo_init(struct vdmafb_dev *fbdev)
+ {
+-	int ret;
+-	unsigned int fb_size;
++	struct fb_info *fb_info = fbdev->info;
+ 	dma_addr_t fb_phy;
+ 	void *fb_virt;
+-	struct fb_videomode mode = {0};
+-	struct fb_info *fb_info = fbdev->info;
+-
+-	ret = vdmafb_get_timing_dt(fbdev, vmode);
+-	if (ret < 0) {
+-		dev_err(&fbdev->pdev->dev, "vdmafb_get_timing_dt fail");
+-		return ret;
+-	}
++	int i, ret;
+ 
+-	fb_size = vmode->hactive * vmode->vactive * 3;
+-	fb_virt = dma_alloc_wc(&fbdev->pdev->dev, PAGE_ALIGN(fb_size), &fb_phy, GFP_KERNEL);
+-	if (!fb_virt) {
+-		dev_err(&fbdev->pdev->dev, "allocate mem fail");
++	/* room for the largest mode, so changing mode never allocates */
++	fb_virt = dma_alloc_wc(&fbdev->pdev->dev, PAGE_ALIGN(VDMAFB_MAX_SIZE),
++			       &fb_phy, GFP_KERNEL);
++	if (!fb_virt)
+ 		return -ENOMEM;
+-	}
+-
+-	dev_info(&fbdev->pdev->dev, "fb_phy = 0x%llx", fb_phy);
+-	memset(fb_virt, 0xff, fb_size);
+ 
+ 	fb_info->fbops = &vdmafb_ops;
+ 	fb_info->flags = FBINFO_FLAG_DEFAULT;
+ 	fb_info->screen_base = fb_virt;
+-	fb_info->screen_size = fb_size;
++	fb_info->screen_size = VDMAFB_MAX_SIZE;
+ 
+ 	strcpy(fb_info->fix.id, "anlogic");
+ 	fb_info->fix.type = FB_TYPE_PACKED_PIXELS;
+ 	fb_info->fix.visual = FB_VISUAL_TRUECOLOR;
+ 	fb_info->fix.accel = FB_ACCEL_NONE;
+-	fb_info->fix.line_length = vmode->hactive * 3;
+ 	fb_info->fix.smem_start = fb_phy;
+-	fb_info->fix.smem_len = fb_size;
+-
+-	fb_info->var.grayscale = 0;
+-	fb_info->var.nonstd = 0;
++	fb_info->fix.smem_len = VDMAFB_MAX_SIZE;
+ 	fb_info->var.activate = FB_ACTIVATE_NOW;
+-	fb_info->var.accel_flags = FB_ACCEL_NONE;
+-	fb_info->var.bits_per_pixel = 24;
+ 
+-	fb_info->var.xres = fb_info->var.xres_virtual = vmode->hactive;
+-	fb_info->var.yres = fb_info->var.yres_virtual = vmode->vactive;
+-	fb_info->var.xoffset = fb_info->var.yoffset = 0;
++	INIT_LIST_HEAD(&fb_info->modelist);
++	for (i = 0; i < ARRAY_SIZE(vdmafb_modes); i++) {
++		ret = fb_add_videomode(&vdmafb_modes[i].fb, &fb_info->modelist);
++		if (ret) {
++			fb_destroy_modelist(&fb_info->modelist);
++			dma_free_wc(&fbdev->pdev->dev, PAGE_ALIGN(VDMAFB_MAX_SIZE),
++				    fb_virt, fb_phy);
++			return ret;
++		}
++	}
++	return 0;
++}
++
 +/* DDC / HPD: the sink's EDID is on an I2C bus, hotplug detect is a GPIO. */
 +#define HPD_SETTLE_MS	150
 +#define EDID_MAX	(2 * EDID_LENGTH)
-+
+ 
+-	fb_info->var.red.offset = 16;
+-	fb_info->var.red.length = 8;
+-	fb_info->var.green.offset = 8;
+-	fb_info->var.green.length = 8;
+-	fb_info->var.blue.offset = 0;
+-	fb_info->var.blue.length = 8;
+-	fb_info->var.transp.offset = 0;
+-	fb_info->var.transp.length = 0;
 +static bool vdmafb_edid_block_ok(const u8 *b)
 +{
 +	u8 sum = 0;
 +	int i;
-+
+ 
+-	fb_videomode_from_videomode(vmode, &mode);
+-	fb_videomode_to_var(&fb_info->var, &mode);
 +	for (i = 0; i < EDID_LENGTH; i++)
 +		sum += b[i];
 +	return sum == 0;
 +}
-+
+ 
+-	return 0;
 +static int vdmafb_ddc_read(struct i2c_adapter *ddc, u8 offset, u8 *buf)
 +{
 +	struct i2c_msg msgs[] = {
@@ -1523,22 +1461,36 @@ index 5e94dd743813..97a35d841b09 100644
 +	}
 +}
 +
-+static void vdmafb_hpd_work(struct work_struct *work)
++static bool vdmafb_sink_accepts(const struct fb_monspecs *specs, const u8 *edid,
++	int len, const struct vdmafb_mode *m)
 +{
-+	struct vdmafb_dev *fbdev = container_of(to_delayed_work(work),
-+						struct vdmafb_dev, hpd_work);
++	bool hdmi = false, ok = false;
++	int i;
++
++	if (m->vic && len == EDID_MAX)
++		vdmafb_parse_cta(edid + EDID_LENGTH, m->vic, &hdmi, &ok);
++	for (i = 0; i < specs->modedb_len; i++)
++		if (specs->modedb[i].xres == m->fb.xres &&
++		    specs->modedb[i].yres == m->fb.yres &&
++		    abs((int)specs->modedb[i].refresh - (int)m->fb.refresh) <= 1)
++			ok = true;
++	return ok;
++}
++
++/* Read the sink and remember its best mode, or the default without an EDID */
++static const struct vdmafb_mode *vdmafb_read_sink(struct vdmafb_dev *fbdev)
++{
++	const struct vdmafb_mode *best = NULL;
 +	struct device *dev = &fbdev->pdev->dev;
-+	struct fb_info *info = fbdev->info;
 +	struct fb_monspecs specs = {};
-+	char *envp[] = { "HOTPLUG=1", NULL };
-+	bool hdmi = false, mode_ok = false;
++	bool hdmi = false, unused = false;
 +	bool connected = true;
 +	int i, len = 0;
 +	u8 *edid;
 +
 +	edid = kzalloc(EDID_MAX, GFP_KERNEL);
 +	if (!edid)
-+		return;
++		return &vdmafb_modes[0];
 +
 +	if (fbdev->hpd)
 +		connected = gpiod_get_value_cansleep(fbdev->hpd) > 0;
@@ -1550,19 +1502,20 @@ index 5e94dd743813..97a35d841b09 100644
 +	if (len > 0) {
 +		fb_edid_to_monspecs(edid, &specs);
 +		if (len == EDID_MAX)
-+			/* 720p60, the only mode the PL generates */
-+			vdmafb_parse_cta(edid + EDID_LENGTH, 4, &hdmi, &mode_ok);
-+		for (i = 0; i < specs.modedb_len; i++)
-+			if (specs.modedb[i].xres == info->var.xres &&
-+			    specs.modedb[i].yres == info->var.yres &&
-+			    abs((int)specs.modedb[i].refresh - 60) <= 1)
-+				mode_ok = true;
-+		dev_info(dev, "%s %s connected, %s, %dx%d@60 %s\n",
++			vdmafb_parse_cta(edid + EDID_LENGTH, 0, &hdmi, &unused);
++		for (i = 0; i < ARRAY_SIZE(vdmafb_modes) && !best; i++)
++			if (!vdmafb_modes[i].manual &&
++			    vdmafb_sink_accepts(&specs, edid, len, &vdmafb_modes[i]))
++				best = &vdmafb_modes[i];
++		dev_info(dev, "%s %s connected, %s, best mode %s%ux%u\n",
 +			 specs.manufacturer, specs.monitor, hdmi ? "HDMI" : "DVI",
-+			 info->var.xres, info->var.yres,
-+			 mode_ok ? "supported" : "NOT listed in EDID");
-+		if (!hdmi)
-+			dev_warn(dev, "sink is not HDMI, but HDMI packets are always sent\n");
++			 best ? "" : "not listed, using ",
++			 (best ?: &vdmafb_modes[0])->fb.xres,
++			 (best ?: &vdmafb_modes[0])->fb.yres);
++		if (fbdev->mode &&
++		    !vdmafb_sink_accepts(&specs, edid, len, fbdev->mode))
++			dev_warn(dev, "current mode %ux%u is not in this display's EDID\n",
++				 fbdev->mode->fb.xres, fbdev->mode->fb.yres);
 +	} else if (connected) {
 +		dev_warn(dev, "display connected, EDID read failed (%d)\n", len);
 +	} else {
@@ -1579,9 +1532,39 @@ index 5e94dd743813..97a35d841b09 100644
 +
 +	fb_destroy_modedb(specs.modedb);
 +	kfree(edid);
++	return best ?: &vdmafb_modes[0];
++}
 +
++/* The mode is chosen once, at boot: programs may be using the framebuffer */
++static void vdmafb_hpd_work(struct work_struct *work)
++{
++	struct vdmafb_dev *fbdev = container_of(to_delayed_work(work),
++						struct vdmafb_dev, hpd_work);
++	struct device *dev = &fbdev->pdev->dev;
++	char *envp[] = { "HOTPLUG=1", NULL };
++
++	vdmafb_read_sink(fbdev);
 +	sysfs_notify(&dev->kobj, NULL, "status");
 +	kobject_uevent_env(&dev->kobj, KOBJ_CHANGE, envp);
++}
++
++static const struct vdmafb_mode *vdmafb_choose_mode(struct vdmafb_dev *fbdev)
++{
++	const struct vdmafb_mode *m = &vdmafb_modes[0];
++	u32 x, y;
++
++	if (fbdev->ddc)
++		m = vdmafb_read_sink(fbdev);
++	if (mode && *mode) {
++		const struct vdmafb_mode *forced = NULL;
++
++		if (sscanf(mode, "%ux%u", &x, &y) == 2)
++			forced = vdmafb_find_mode(x, y);
++		if (forced)
++			return forced;
++		dev_warn(&fbdev->pdev->dev, "mode=%s is not available\n", mode);
++	}
++	return m;
 +}
 +
 +static irqreturn_t vdmafb_hpd_irq(int irq, void *data)
@@ -1696,7 +1679,10 @@ index 5e94dd743813..97a35d841b09 100644
 +			fbdev->hpd_irq = 0;
 +		}
 +	}
-+	schedule_delayed_work(&fbdev->hpd_work, 0);
++	/* catch a change between the first read and the interrupt */
++	if (fbdev->hpd &&
++	    (gpiod_get_value_cansleep(fbdev->hpd) > 0) != fbdev->connected)
++		schedule_delayed_work(&fbdev->hpd_work, 0);
 +}
 +
 +static void vdmafb_ddc_stop(struct vdmafb_dev *fbdev)
@@ -1704,12 +1690,22 @@ index 5e94dd743813..97a35d841b09 100644
 +	if (fbdev->hpd_irq > 0)
 +		free_irq(fbdev->hpd_irq, fbdev);
 +	cancel_delayed_work_sync(&fbdev->hpd_work);
-+}
-+
+ }
+ 
  static int vdmafb_probe(struct platform_device *pdev)
  {
  	struct vdmafb_dev *fbdev;
-@@ -225,6 +499,12 @@ static int vdmafb_probe(struct platform_device *pdev)
+ 	struct fb_info *info;
+-	struct videomode vmode;
++	const struct vdmafb_mode *m;
+ 	int ret = 0;
+ 
+-	dev_info(&pdev->dev, "vdmafb probe");
+-
+ 	info = framebuffer_alloc(sizeof(struct vdmafb_dev), &pdev->dev);
+ 	if (!info) {
+ 		dev_err(&pdev->dev, "Failed to allocate memory");
+@@ -225,19 +691,34 @@ static int vdmafb_probe(struct platform_device *pdev)
  	fbdev->info = info;
  	fbdev->pdev = pdev;
  
@@ -1719,10 +1715,60 @@ index 5e94dd743813..97a35d841b09 100644
 +		goto out1;
 +	}
 +
++	init_waitqueue_head(&fbdev->vsync);
  	fbdev->vtc_base = devm_platform_ioremap_resource(pdev, 0);
- 	if (!fbdev->vtc_base) {
- 		dev_err(&pdev->dev, "!fbdev->vtc_base");
-@@ -269,6 +549,7 @@ static int vdmafb_probe(struct platform_device *pdev)
+-	if (!fbdev->vtc_base) {
+-		dev_err(&pdev->dev, "!fbdev->vtc_base");
+-		ret = -ENOMEM;
++	fbdev->pll_base = devm_platform_ioremap_resource(pdev, 1);
++	if (IS_ERR(fbdev->vtc_base) || IS_ERR(fbdev->pll_base)) {
++		ret = IS_ERR(fbdev->vtc_base) ? PTR_ERR(fbdev->vtc_base) :
++						PTR_ERR(fbdev->pll_base);
++		dev_err(&pdev->dev, "missing registers (%d)\n", ret);
+ 		goto out1;
+ 	}
+ 
+-	ret = vdmafb_fbinfo_init(fbdev, &vmode);
+-	if (ret != 0) {
+-		dev_err(&pdev->dev, "vdmafb_fbinfo_init fail");
++	fbdev->vdma = dma_request_chan(&pdev->dev, "vdma");
++	if (IS_ERR(fbdev->vdma)) {
++		ret = dev_err_probe(&pdev->dev, PTR_ERR(fbdev->vdma), "no vdma channel\n");
+ 		goto out1;
+ 	}
+ 
++	ret = vdmafb_fbinfo_init(fbdev);
++	if (ret) {
++		dev_err(&pdev->dev, "no framebuffer memory (%d)\n", ret);
++		goto out_chan;
++	}
++
+ 	ret = fb_alloc_cmap(&info->cmap, 256, 0);
+ 	if (ret < 0) {
+ 		dev_err(&pdev->dev, "Failed to allocate color map");
+@@ -250,17 +731,11 @@ static int vdmafb_probe(struct platform_device *pdev)
+ 			goto out3;
+ 	}
+ 
+-	ret = vdmafb_vtc_init(fbdev, &vmode);
+-	if (ret != 0) {
+-		dev_err(&pdev->dev, "vdmafb_vtc_init fail");
+-		goto out3;
+-	}
+-
+-	ret = vdmafb_vdma_init(fbdev);
+-	if (ret != 0) {
+-		dev_err(&pdev->dev, "vdmafb_vdma_init fail");
++	m = vdmafb_choose_mode(fbdev);
++	vdmafb_fill_var(&info->var, m);
++	ret = vdmafb_set_par(info);
++	if (ret)
+ 		goto out4;
+-	}
+ 
+ 	ret = register_framebuffer(info);
+ 	if (ret < 0) {
+@@ -269,18 +744,19 @@ static int vdmafb_probe(struct platform_device *pdev)
  	}
  
  	platform_set_drvdata(pdev, fbdev);
@@ -1730,7 +1776,24 @@ index 5e94dd743813..97a35d841b09 100644
  	return 0;
  
  out4:
-@@ -291,6 +572,7 @@ static int vdmafb_remove(struct platform_device *pdev)
+-	if (!IS_ERR(fbdev->vdma)) {
+-		dmaengine_terminate_all(fbdev->vdma);
+-		dma_release_channel(fbdev->vdma);
+-	}
++	dmaengine_terminate_all(fbdev->vdma);
+ out3:
+ 	fb_dealloc_cmap(&info->cmap);
+ out2:
+-	dma_free_wc(&pdev->dev, info->screen_size,
++	fb_destroy_modelist(&info->modelist);
++	dma_free_wc(&pdev->dev, PAGE_ALIGN(VDMAFB_MAX_SIZE),
+ 		info->screen_base, info->fix.smem_start);
++out_chan:
++	dma_release_channel(fbdev->vdma);
+ out1:
+ 	framebuffer_release(info);
+ 	return ret;
+@@ -291,11 +767,12 @@ static int vdmafb_remove(struct platform_device *pdev)
  	struct vdmafb_dev *fbdev = platform_get_drvdata(pdev);
  	struct fb_info *info = fbdev->info;
  
@@ -1738,7 +1801,13 @@ index 5e94dd743813..97a35d841b09 100644
  	unregister_framebuffer(info);
  	dmaengine_terminate_all(fbdev->vdma);
  	dma_release_channel(fbdev->vdma);
-@@ -318,6 +600,7 @@ static struct platform_driver anlogic_vdmafb_driver = {
+ 	fb_dealloc_cmap(&info->cmap);
+-	dma_free_wc(&pdev->dev, info->screen_size,
++	dma_free_wc(&pdev->dev, PAGE_ALIGN(VDMAFB_MAX_SIZE),
+ 		info->screen_base, info->fix.smem_start);
+ 	framebuffer_release(info);
+ 	return 0;
+@@ -318,6 +795,7 @@ static struct platform_driver anlogic_vdmafb_driver = {
  	.driver = {
  		.name = "anlogic-vdma-fb",
  		.of_match_table = vdmafb_of_match_table,
@@ -1746,11 +1815,24 @@ index 5e94dd743813..97a35d841b09 100644
  	},
  };
  
-@@ -326,3 +609,4 @@ module_platform_driver(anlogic_vdmafb_driver);
+@@ -326,3 +804,4 @@ module_platform_driver(anlogic_vdmafb_driver);
  MODULE_DESCRIPTION("Anlogic framebuffer driver");
  MODULE_AUTHOR("Guanghao.zhang <guanghao.zhang@anlogic.com>");
  MODULE_LICENSE("GPL");
 +
+diff --git a/include/linux/dma/anlogic_dma.h b/include/linux/dma/anlogic_dma.h
+index 1c5571b9a533..5cad68982163 100644
+--- a/include/linux/dma/anlogic_dma.h
++++ b/include/linux/dma/anlogic_dma.h
+@@ -399,4 +399,8 @@ int anlogic_vdma_channel_set_config(struct dma_chan *dchan,
+ void anlogic_vdma_free_tx_segment(struct anlogic_dma_chan *chan,
+ 					struct anlogic_vdma_tx_segment *segment);
+ 
++void anlogic_vdma_set_frame(struct dma_chan *dchan, unsigned int frame,
++			    dma_addr_t addr);
++void anlogic_vdma_park(struct dma_chan *dchan, unsigned int frame);
++
+ #endif
 diff --git a/kernel/printk/printk.c b/kernel/printk/printk.c
 index 1f9e81137186..5f350776dc0c 100644
 --- a/kernel/printk/printk.c

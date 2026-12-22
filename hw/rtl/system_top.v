@@ -90,10 +90,12 @@ module system_top (
             lcd_rstn_r <= 1;
     end
   
-    wire        hdmi_pixel_clk;
+    wire        video_sclk;
+    wire        video_locked;
+    wire [95:0] video_timing;
+    wire [7:0]  video_ctrl;
     wire [23:0] vdma_tdata;
     wire        vdma_tvalid;
-    wire        vdma_tlast;
     wire        vdma_tuser;
     wire        vdma_tready;
 
@@ -104,10 +106,6 @@ module system_top (
         .cam_vsync(cam_vsync),
         .cam_href(cam_href),
         .cam_data(cam_data),
-        .vid_data({lcd_r, lcd_g, lcd_b}),
-        .vid_vsync(lcd_vs),
-        .vid_hsync(lcd_hs),
-        .vid_active_video(lcd_de),
         .vtg_pclk(lcd_clk),
         .p2f_clk0(p2f_clk0),
         .pll_clk1(cam_xclk),
@@ -120,30 +118,37 @@ module system_top (
         .UART1_uart1_rx_in(UART1_uart1_rx_in),
         .UART1_uart1_tx_out(UART1_uart1_tx_out),
         .GPIO_pl_gpio_io({hdmi_hpd, wdi, pl_led1, pl_led0, pl_key1, pl_key0, beep, tpad, t_cs, t_pen, gbc_key, gbc_led}),
-        .hdmi_pixel_clk(hdmi_pixel_clk),
+        .hdmi_pixel_clk(lcd_clk),        // clocks the VDMA stream
+        .vtg_sclk(video_sclk),
+        .vtg_locked(video_locked),
+        .vtg_timing(video_timing),
+        .vtg_ctrl(video_ctrl),
         .vdma_tdata(vdma_tdata),
         .vdma_tvalid(vdma_tvalid),
-        .vdma_tlast(vdma_tlast),
+        .vdma_tlast(),
         .vdma_tuser(vdma_tuser),
         .vdma_tready(vdma_tready)
     );
 
     //////////////////////////////////////////////
-    // HDMI
-    
+    // HDMI and LCD: same picture, resolution set by Linux
+
     hdmi_top U_hdmi_top (
-        .I_sys_clk     (pl_clk),
-        .I_ext_rst     (~pl_reset),
-        .O_tmds_ch0_p  (hdmi_d[0]),
-        .O_tmds_ch1_p  (hdmi_d[1]),
-        .O_tmds_ch2_p  (hdmi_d[2]),
-        .O_tmds_clk_p  (hdmi_clk),
-        .O_pixel_clk   (hdmi_pixel_clk),
-        .I_vdma_tdata  (vdma_tdata),
-        .I_vdma_tvalid (vdma_tvalid),
-        .I_vdma_tlast  (vdma_tlast),
-        .I_vdma_tuser  (vdma_tuser),
-        .O_vdma_tready (vdma_tready)
+        .pclk        (lcd_clk),
+        .sclk        (video_sclk),
+        .locked      (video_locked),
+        .timing      (video_timing),
+        .ctrl        (video_ctrl),
+        .vdma_tdata  (vdma_tdata),
+        .vdma_tvalid (vdma_tvalid),
+        .vdma_tuser  (vdma_tuser),
+        .vdma_tready (vdma_tready),
+        .hdmi_d      (hdmi_d),
+        .hdmi_clk    (hdmi_clk),
+        .lcd_rgb     ({lcd_r, lcd_g, lcd_b}),
+        .lcd_hs      (lcd_hs),
+        .lcd_vs      (lcd_vs),
+        .lcd_de      (lcd_de)
     );
 
 endmodule

@@ -1,17 +1,19 @@
 # DR1M90-EVM base project
 
 A clean starting point for the **HZ-DR1-EVM** board (Anlogic DR1M90GEG400: two
-Cortex-A35 cores plus FPGA). It boots Linux with a 1280x720@60 HDMI framebuffer
+Cortex-A35 cores plus FPGA). It boots Linux with an HDMI framebuffer, picks the resolution from the display,
 and shows the boot messages and a login on HDMI (`tty1`) and on the serial port
 (`ttyS0`).
 
 | HDMI feature | State |
 |---|---|
-| 1280x720@60 output | yes |
+| 1280x720, 1024x768, 800x600, 640x480 at 60 Hz | yes, chosen from the EDID at boot |
+| Change resolution while running | yes, with `fbset` |
 | EDID over DDC | yes, read by Linux on `i2c-1` |
 | Hotplug detect | yes, interrupt and uevent |
-| Other resolutions | no, the mode is fixed when the FPGA is built |
-| Audio | no, the HDMI core supports it but nothing feeds it |
+| Tear-free page flipping and vsync wait | yes, 3 frame buffers |
+| 1920x1080@60 | no, too fast for these FPGA pins |
+| Audio | no, video only (DVI signalling) |
 | CEC, ARC | no, not wired to the chip on this board |
 
 ## Layout
@@ -23,8 +25,9 @@ hw/                 FPGA project for Tang Dynasty (TD)
   program.tcl       load over JTAG
   rtl/              system_top.v and the HDMI output (rtl/hdmi)
   constraints/      pins and timing
+  sim/              self-checking simulation of rtl/hdmi
   design_0/         block design: ARM system, VDMA, camera, LCD, GPIO, I2C
-  al_ip/, ip_repo/  PLL and custom IP
+  ip_repo/          custom IP
 sw/
   boot/             builds FSBL, U-Boot, BOOT.bin and the boot script
   fsbl/             notes on the FSBL
@@ -52,8 +55,7 @@ This is for the 1 GB board. The DDR settings come from `hw/HZ_DR1_B2B.hpf`.
    <TD>\bin\td_commands_prompt.exe build.tcl
    ```
 
-   The design has small setup and hold violations that are known and still open. See
-   `build/HZ_DR1_B2B_phy.ts`.
+   Timing results are in `build/HZ_DR1_B2B_phy.ts`; negative numbers mean a violation.
 
 2. FSBL, U-Boot and `BOOT.bin`, on Linux:
 
@@ -113,6 +115,50 @@ Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
    ttyS0::respawn:/sbin/getty -L ttyS0 115200 vt100
    ```
 
+## HDMI resolution
+
+At boot the driver reads the display's EDID and uses the first of these that the
+display lists: 1280x720, 1024x768, 800x600, 640x480. Without an EDID it uses 1280x720.
+
+Change it while running:
+
+```
+cat /sys/class/graphics/fb0/modes
+fbset -g 1024 768 1024 768 24
+```
+
+Force it at boot by adding this to `bootargs` in `sw/boot/build.sh`, or in U-Boot:
+
+```
+anlogic_vdmafb.mode=1024x768
+```
+
+1920x1080 at 30 Hz and 800x480 (for LCD panels) are also available, but are never
+chosen automatically. The parallel LCD port shows the same picture and timing as HDMI.
+
+The FPGA's LVDS pins are rated for 300 Mbps, and only 640x480 stays within that. The other
+modes run at 400 to 750 Mbps, so test them with your cable and display.
+
+To add a mode, add a line to `vdmafb_modes` in `drivers/video/fbdev/anlogic-vdmafb.c`.
+
+## Page flipping
+
+`/dev/fb0` holds three frames, one above the other (`yres_virtual` is 3 x `yres`). Draw in
+a hidden frame, show it with `FBIOPAN_DISPLAY` (`yoffset` = frame number x `yres`), then
+call `FBIO_WAITFORVSYNC`. `sw/linux/apps/fbtest/fbtest.c` is an example and a test:
+
+```
+aarch64-linux-gnu-gcc -O2 -Wall -static fbtest.c -o fbtest
+./fbtest 10        # moving bar for 10 seconds, then the measured frame rate
+```
+
+## Camera
+
+J11 takes an 8-bit parallel (DVP) camera such as an OV5640 module. The FPGA side is in
+place, up to the VDMA's write channel, but there is no Linux capture driver yet.
+MIPI cameras, including all Raspberry Pi ones, do not work: this chip package has no
+MIPI receiver.
+
 ## HDMI information in Linux
 
 Under `/sys/bus/platform/devices/80100000.vdmafb/`:
@@ -122,7 +168,8 @@ Under `/sys/bus/platform/devices/80100000.vdmafb/`:
 - `edid`: raw EDID, up to 256 bytes
 
 Plugging or unplugging a display sends a `change` uevent with `HOTPLUG=1`. The
-kernel log says whether the display is HDMI or DVI and lists 1280x720@60.
+kernel log names the display and its best mode. The resolution itself only changes at
+boot or when you ask for it.
 
 A solid dark blue screen means the HDMI output works but no picture data is
 arriving from memory.
@@ -135,6 +182,5 @@ arriving from memory.
 
 ## Third-party files
 
-Anlogic's generated IP under `hw/design_0` and `hw/al_ip`, and the encrypted HDMI
-core in `hw/rtl/hdmi/core`, are copyright Anlogic. The kernel and U-Boot patches
+Anlogic's IP under `hw/design_0` and `hw/ip_repo` is copyright Anlogic. The kernel and U-Boot patches
 follow the licences of those projects (GPL-2.0).

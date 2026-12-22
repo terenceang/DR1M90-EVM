@@ -4,9 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-FPGA design plus Linux boot artifacts for the HZ-DR1-EVM board (Anlogic DR1M90GEG400, speed -2: dual Cortex-A35 + FPGA). It gives a 1280x720@60 HDMI framebuffer with the Linux boot console on `tty1`, alongside UART `ttyS0`. `README.md` holds the QSPI/eMMC flashing steps, U-Boot `bootargs` and `inittab` lines.
+FPGA design plus Linux boot artifacts for the HZ-DR1-EVM board (Anlogic DR1M90GEG400, speed -2: dual Cortex-A35 + FPGA). It gives an HDMI framebuffer (resolution from EDID, 1280x720@60 by default) with the Linux boot console on `tty1`, alongside UART `ttyS0`. `README.md` holds the QSPI/eMMC flashing steps, U-Boot `bootargs` and `inittab` lines.
 
-There are no testbenches, linter or tests. Verification is TD timing reports and behaviour on the board.
+The only test is `hw/sim/hdmi_tb.v`, a self-checking simulation of `hw/rtl/hdmi` (command in its
+header, needs iverilog). Otherwise verification is TD timing reports and behaviour on the board.
 
 ## Layout, build and flash
 
@@ -35,24 +36,26 @@ Paths in this section and the next are relative to `hw/`.
 
 `hw/rtl/system_top.v` joins two halves:
 
-- **`design_0`**: the TD block design (`design_0/design_0.xml`): ARM processor system, VDMA, camera DVP-to-AXIS input, parallel LCD output through the video timing generator, GPIO, I2C.
-- **`hdmi_top`** (`rtl/hdmi/hdmi_top.v`): hand-written PL logic outside the block design.
+- **`design_0`**: the TD block design (`design_0/design_0.xml`): ARM processor system, VDMA, camera DVP-to-AXIS input, video timing generator (VTG), GPIO, I2C.
+- **`hdmi_top`** (`rtl/hdmi/hdmi_top.v`): hand-written PL logic outside the block design, driving HDMI and the parallel LCD port.
 
-The HDMI path crosses both. Linux's `vdmafb` writes a framebuffer in DDR, VDMA reads it out as AXI4-Stream (`vdma_t*` ports of `design_0`), clocked by `hdmi_pixel_clk`, which `hdmi_top` sends back into the block design. `hdmi_top` then feeds the encrypted HDMI 1.4b core and the 10:1 LVDS serializer. `hdmi_pll` makes 75 MHz pixel and 375 MHz serial clocks from the 25 MHz `pl_clk`.
+The video path crosses both. Linux's `vdmafb` writes a framebuffer in DDR and VDMA reads it out as AXI4-Stream (`vdma_t*` ports of `design_0`), clocked by the pixel clock. The VTG block supplies the pixel clock, a 5x serial clock (`vtg_sclk`) and its registers (`vtg_timing`, `vtg_ctrl`); the vendor's own sync outputs are not used. `hdmi_top` generates the timing from those registers, aligns the VDMA stream to it, then encodes TMDS and serializes 10:1. It sends DVI signalling: no InfoFrames, no audio.
 
-`video_source_test` is not just a test pattern: its `user`/`ready` signals are the timing master for the bridge. The bridge drains VDMA until SOF (`tuser`), aligns it to the generator's frame start, and shows dark blue (`24'h000040`) when not synced. A solid blue screen therefore means the HDMI side works and VDMA is not delivering.
+At each frame start `hdmi_top` needs the VDMA's first pixel (`tuser`) to be waiting; otherwise it drains to the next one and shows dark blue (`24'h000040`). A solid blue screen therefore means the HDMI side works and VDMA is not delivering.
 
-EDID and hotplug do not use the HDMI core. The DDC bus is the ARM's `i2c1`, and
+The mode is set by `anlogic-vdmafb.c` in Linux: `vdmafb_modes` holds timing and PLL dividers (pixel divider `c` must be 5 times the serial divider). Changing mode stops VDMA and the generator, reprograms the PLL over its DRP registers, then restarts both. The FPGA powers up in 1280x720@60, which is also what TD's timing analysis covers, so a mode above 75 MHz needs new defaults in the VTG block.
+
+Page flipping: all frame addresses are loaded once, then `anlogic_vdma_park()` selects one with a single register write. The VDMA's per-frame interrupt drives `FBIO_WAITFORVSYNC`. MM2S is `f2p_irq[0]` (GIC SPI 82) and S2MM is `f2p_irq[1]` (SPI 83); the vendor device tree had them swapped.
+
+EDID and hotplug do not use `hdmi_top`. The DDC bus is the ARM's `i2c1`, and
 `hdmi_hpd` is PL GPIO 11 (`portc 11`). `anlogic-vdmafb.c` handles both through the
 `ddc-i2c-bus` and `hpd-gpios` device tree properties.
-
-The video mode is duplicated and must change together: the timing parameters appear twice in `hdmi_top.v` (generator and HDMI core, plus `VIDEO_VIC`), along with `hdmi_pll`, the device tree's `vdmafb` timing and the kernel patch.
 
 The PS address map (VDMA, VTG, GPIO, IIC) is in `design_0/design_0.address.xml` and must agree with the device tree.
 
 ## Editing notes
 
-- `design_0/hdl/`, `design_0/ip/` and `al_ip/` are TD-generated. Change them through TD's block design or IP editor. `design_0_wrapper.v` is stale (no `vdma_*` ports); `system_top` instantiates `design_0` directly.
+- `design_0/hdl/` and `design_0/ip/` are TD-generated, but `design_0.v` and the VTG IP also have hand edits (`vdma_*`, `vtg_sclk`, `vtg_timing`, `vtg_ctrl`) that are not in the block design. Regenerating them in TD drops those edits; check `git diff` afterwards. `design_0_wrapper.v` is stale (no `vdma_*` ports); `system_top` instantiates `design_0` directly.
 - IP sources live in `ip_repo/`; the copies under `design_0/ip/` are generated from them.
 - New PL clocks need adding to the exclusive clock groups in `constraints/timing.sdc`, which names clocks by full generated hierarchy paths. Those paths change if IP is regenerated.
 - Pins are in `constraints/io.adc`.

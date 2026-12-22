@@ -18,7 +18,7 @@ index addr    purpose
 5     0x14    v_action     (reg5[15:0])
 6     0x18    v_sync       (reg6[15:0])
 7     0x1c    v_back       (reg7[15:0])
-8     0x20    [0] : rstn   (reg8[15:0])
+8     0x20    [0] : rstn   (reg8[15:0])  [1] hsync active high  [2] vsync active high (HDMI)
 
 ...
 
@@ -78,7 +78,13 @@ module video_timing_generator_v01_dd045705834d #(
     output wire                      vtg_vsync,            // 垂直同步信号
     output wire                      vtg_hblank,           // 水平消隐信号
     output wire                      vtg_vblank,           // 垂直消隐信号
-    output wire                      vtg_active_video      // 数据使能信号
+    output wire                      vtg_active_video,     // 数据使能信号
+
+    // HDMI: 5x pixel clock for the serializer, and the registers for the
+    // generator in rtl/hdmi. Both only change while vtg_ctrl[0] is 0.
+    output wire                      vtg_sclk,
+    output wire [95:0]               vtg_timing,           // {vback,vsync,vfront,vactive,hback,hsync,hfront,hactive}
+    output wire [7:0]                vtg_ctrl              // [0] run [1] hsync active high [2] vsync active high
     
     // 用户端口添加结束
 );
@@ -161,11 +167,14 @@ endfunction
 `pragma protect end
 
 // 计算PLL参数
-localparam [20:0] PLL_PARAMS = calculate_pll_params(REF_CLK_REAL, PIXEL_CLK_REAL);
-localparam  FBCLK_DIV  = int'(PLL_PARAMS[20:14]);    // m值 (3~126)
-localparam  REFCLK_DIV = int'(PLL_PARAMS[13:7]);     // n值 (1~127)
-localparam  CLKC0_DIV  = int'(PLL_PARAMS[6:0]);      // c值 (1~127)
-localparam  CLKC0_DUTY_INT = (CLKC0_DIV > 1) ? ((CLKC0_DIV+1)/2) : 1; // 简单偶数/奇数占空比近似
+// Power-on clocks: 50 MHz * 30 = 1500 MHz VCO, /20 = 75 MHz pixel, /4 = 375 MHz serial.
+// Linux may change M, C0 and C1 later but must keep C0 = 5 * C1.
+localparam  FBCLK_DIV      = 30;
+localparam  REFCLK_DIV     = 1;
+localparam  CLKC0_DIV      = 20;
+localparam  CLKC0_DUTY_INT = 10;
+localparam  CLKC1_DIV      = 4;
+localparam  CLKC1_DUTY_INT = 2;
 
 // axi lite bus  start 
 // 时钟和复位信号
@@ -266,12 +275,12 @@ always @(posedge clk or negedge rst_n) begin
         reg5  <= {16'd0, V_ACTIVE};  // v_action
         reg6  <= {16'd0, V_SYNC};    // v_sync
         reg7  <= {16'd0, V_BACK};    // v_back
-        reg8  <= {32'd1};            // 默认使能视频时序输出
+        reg8  <= 32'd7;            // 默认使能视频时序输出
         
         reg400  <= {DATA_WIDTH{1'b0}};
         reg401  <= {DATA_WIDTH{1'b0}};
         reg402  <= {DATA_WIDTH{1'b0}};
-        reg403  <= {DATA_WIDTH{1'b0}};
+        reg403  <= 32'd1;  // clocks on, so HDMI works before Linux
 
     end else begin
         case (write_state)
@@ -410,10 +419,17 @@ dr1_phy_pll_vtc_dd045705834d
       .REFCLK_DIV(REFCLK_DIV),          // 使用计算得到的n值
       .FBCLK_DIV(FBCLK_DIV),            // 使用计算得到的m值
       .CLKC0_FPHASE(0),
-      .CLKC0_CPHASE(29),             
+      .CLKC0_CPHASE(CLKC0_DIV-1),             
       .CLKC0_DIV(CLKC0_DIV),            // 使用计算得到的c值
       .CLKC0_DUTY_INT(CLKC0_DUTY_INT),  // 使用计算得到的占空比
       .CLKC0_ENABLE("ENABLE"),
+      .CLKC1_FPHASE(0),
+      .CLKC1_CPHASE(CLKC1_DIV-1),
+      .CLKC1_DIV(CLKC1_DIV),
+      .CLKC1_DUTY_INT(CLKC1_DUTY_INT),
+      .CLKC1_ENABLE("ENABLE"),
+      .CLKC1_FPHASE_RSTSEL(0),
+      .CLKC1_DUTY50("ENABLE"),
       .FIN(FIN),                        // 使用参数化的输入频率
       .FEEDBK_MODE("NOCOMP"),
       .PLL_USR_RST("ENABLE"),
@@ -439,8 +455,8 @@ dr1_phy_pll_vtc_dd045705834d
       .HIGH_SPEED_EN("DISABLE")
   )dr1_pll_vtc_Inst
   (
-      .clk1_en(1'b1),
-      .clk1_out(),
+      .clk1_en(reg403[0]),
+      .clk1_out(vtg_sclk),
       .clkb1_out(),
       .clk2_en(1'b0),
       .clk2_out(),
@@ -491,6 +507,9 @@ dr1_phy_pll_vtc_dd045705834d
   );
   
 assign vtg_pclk = pixel_clk;
+assign vtg_timing = {reg7[11:0], reg6[11:0], reg4[11:0], reg5[11:0],
+                     reg3[11:0], reg2[11:0], reg0[11:0], reg1[11:0]};
+assign vtg_ctrl = reg8[7:0];
 wire  pixel_rst_n = rst_n & reg8[0];
     
  // 实例化修改后的VTG模块

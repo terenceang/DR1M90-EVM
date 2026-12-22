@@ -34,7 +34,11 @@ module design_0 (
     output    wire              vdma_tvalid ,
     output    wire              vdma_tlast ,
     output    wire              vdma_tuser ,
-    input     wire              vdma_tready
+    input     wire              vdma_tready ,
+    output    wire              vtg_sclk ,
+    output    wire              vtg_locked ,
+    output    wire       [95:0] vtg_timing ,
+    output    wire       [7:0]  vtg_ctrl
 ); 
     wire              w_port__ARM_Processor_System_0__i2c0_scl_oe ;
     wire              w_net__ARM_Processor_System_0__i2c0_scl_oe ; 
@@ -1856,6 +1860,7 @@ module design_0 (
     assign w_net__video_timing_generator_v01_1__vtg_pclk = w_port__video_timing_generator_v01_1__vtg_pclk ;
     assign w_port__AXI4_Stream_to_Video_Out_0__vid_io_out_clk = w_net__video_timing_generator_v01_1__vtg_pclk ;
     assign vtg_pclk = w_net__video_timing_generator_v01_1__vtg_pclk ;
+    assign vtg_locked = w_net__video_timing_generator_v01_1__vtg_pclk_locked ;
 
     assign w_net__video_timing_generator_v01_1__vtg_pclk_locked = w_port__video_timing_generator_v01_1__vtg_pclk_locked ;
     assign w_port__AXI4_Stream_to_Video_Out_0__vid_io_out_ce = w_net__video_timing_generator_v01_1__vtg_pclk_locked ;
@@ -2407,7 +2412,10 @@ module design_0 (
                                                                                       , .vtg_vsync(w_port__video_timing_generator_v01_1__vtg_vsync)
                                                                                       , .vtg_hblank(w_port__video_timing_generator_v01_1__vtg_hblank)
                                                                                       , .vtg_vblank(w_port__video_timing_generator_v01_1__vtg_vblank)
-                                                                                      , .vtg_active_video(w_port__video_timing_generator_v01_1__vtg_active_video) );
+                                                                                      , .vtg_active_video(w_port__video_timing_generator_v01_1__vtg_active_video)
+    , .vtg_sclk(vtg_sclk)
+    , .vtg_timing(vtg_timing)
+    , .vtg_ctrl(vtg_ctrl) );
 
     design_0_AXI_Protocol_Converter_0 design_0_AXI_Protocol_Converter_0_Inst ( 
                                                                                 .us_axi_awid(w_port__AXI_Protocol_Converter_0__us_axi_awid)

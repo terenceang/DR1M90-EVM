@@ -36,21 +36,24 @@ module design_0_video_timing_generator_v01_1
   output                        vtg_vsync,
   output                        vtg_hblank,
   output                        vtg_vblank,
-  output                        vtg_active_video
+  output                        vtg_active_video,
+  output                        vtg_sclk,
+  output  [95:0]                vtg_timing,
+  output  [7:0]                 vtg_ctrl
 );
 
   video_timing_generator_v01_dd045705834d
   #(
       .REF_CLK_FREQ(50),
       .FPS(60),
-      .H_FRONT(16'd88),
-      .H_ACTIVE(16'd1920),
-      .H_SYNC(16'd44),
-      .H_BACK(16'd148),
-      .V_FRONT(16'd4),
-      .V_ACTIVE(16'd1080),
+      .H_FRONT(16'd110),
+      .H_ACTIVE(16'd1280),
+      .H_SYNC(16'd40),
+      .H_BACK(16'd220),
+      .V_FRONT(16'd5),
+      .V_ACTIVE(16'd720),
       .V_SYNC(16'd5),
-      .V_BACK(16'd36)
+      .V_BACK(16'd20)
   )video_timing_generator_v01_dd045705834d_Inst
   (
       .aclk(aclk),
@@ -80,6 +83,9 @@ module design_0_video_timing_generator_v01_1
       .vtg_vsync(vtg_vsync),
       .vtg_hblank(vtg_hblank),
       .vtg_vblank(vtg_vblank),
-      .vtg_active_video(vtg_active_video)
+      .vtg_active_video(vtg_active_video),
+      .vtg_sclk(vtg_sclk),
+      .vtg_timing(vtg_timing),
+      .vtg_ctrl(vtg_ctrl)
   );
 endmodule
