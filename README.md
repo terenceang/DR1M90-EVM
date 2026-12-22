@@ -159,6 +159,18 @@ aarch64-linux-gnu-gcc -O2 -Wall -static fbtest.c -o fbtest
 ./fbtest 10        # moving bar for 10 seconds, then the measured frame rate
 ```
 
+## Clock
+
+Linux sets its time from the board's RTC (PCF8563, `/dev/rtc0`) at boot. Nothing sets the
+time from the network. To set both clocks by hand, in UTC:
+
+```
+date -u -s "2026-01-31 12:00:00" && hwclock -u -w
+```
+
+The time zone is UTC. To change it, copy a zone file from a Linux PC, for example
+`/usr/share/zoneinfo/Europe/Paris`, to `/etc/localtime` on the board.
+
 ## Camera
 
 J11 takes an 8-bit parallel (DVP) camera such as an OV5640 module. The FPGA side is in
