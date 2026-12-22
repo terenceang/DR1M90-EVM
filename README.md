@@ -170,7 +170,7 @@ sw/linux/ntp/build.sh <sdk dir>
 
 Copy `build/ntpd` to `/usr/sbin/ntpd` and `sw/linux/ntp/S45ntpd` to `/etc/init.d/` on the
 board, make both executable, and restart. It then corrects the clock whenever the network
-is up, and the kernel saves the time to the RTC. The servers are listed in `S45ntpd`.
+is up, and saves the time to the RTC. The servers are listed in `S45ntpd`.
 
 To set both clocks by hand, in UTC:
 

@@ -1,21 +1,36 @@
 #!/bin/sh
 # Keep the clock right from the internet. Install as /etc/init.d/S45ntpd.
-# While in sync, the kernel also saves the time to the RTC every 11 minutes.
+# ntpd also runs this script after each correction and every 11 minutes, to save the
+# time to the RTC.
 SERVERS="0.pool.ntp.org 1.pool.ntp.org 2.pool.ntp.org"
+PID=/var/run/ntpd.pid
 
 case "$1" in
 	start)
+		echo "Starting ntpd..."
+		first=${SERVERS%% *}
 		set --
 		for s in $SERVERS; do set -- "$@" -p "$s"; done
-		echo "Starting ntpd..."
-		start-stop-daemon -S -x /usr/sbin/ntpd -- "$@"
+		# The C library reads the DNS settings only once per program, so an ntpd
+		# started before the network is up would never find its servers.
+		(
+			until nslookup "$first"; do sleep 3; done
+			exec /usr/sbin/ntpd -n -S "$0" "$@"
+		) </dev/null >/dev/null 2>&1 &
+		echo $! > "$PID"
 		;;
 	stop)
 		echo "Stopping ntpd..."
-		start-stop-daemon -K -x /usr/sbin/ntpd
+		[ -f "$PID" ] && kill "$(cat "$PID")" 2>/dev/null
+		rm -f "$PID"
 		;;
 	restart)
 		"$0" stop; sleep 1; "$0" start
+		;;
+	step|stratum|periodic)
+		hwclock -u -w
+		;;
+	unsync)
 		;;
 	*)
 		echo "Usage: $0 {start|stop|restart}"; exit 1
