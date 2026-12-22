@@ -122,8 +122,9 @@ Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
 5. Add `denyinterfaces can*` to `/etc/dhcpcd.conf`. Without it the network service tries to
    start the CAN ports, which logs an error for each.
 
-6. Copy `sw/linux/splash.sh` to `/etc/profile.d/`. It removes the boot splash when you log
-   in on the HDMI screen and gives its lines back to the console.
+6. Copy `sw/linux/login.sh` to `/etc/profile.d/`. At login it shows the board's IP address,
+   the last login and the system state. On the HDMI screen it also removes the boot splash
+   and gives its lines back to the console.
 
 ## Boot splash
 
