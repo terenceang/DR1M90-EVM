@@ -115,6 +115,10 @@ Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
    ttyS0::respawn:/sbin/getty -L ttyS0 115200 vt100
    ```
 
+4. Copy `sw/linux/automount.sh` over `/etc/init.d/automount.sh` (keep it executable). The
+   vendor's version prints "Can't open blockdev" at boot, and could delete files on a
+   drive if unmounting it failed.
+
 ## HDMI resolution
 
 At boot the driver reads the display's EDID and uses the first of these that the
