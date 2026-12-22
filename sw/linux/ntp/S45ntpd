@@ -1,0 +1,23 @@
+#!/bin/sh
+# Keep the clock right from the internet. Install as /etc/init.d/S45ntpd.
+# While in sync, the kernel also saves the time to the RTC every 11 minutes.
+SERVERS="0.pool.ntp.org 1.pool.ntp.org 2.pool.ntp.org"
+
+case "$1" in
+	start)
+		set --
+		for s in $SERVERS; do set -- "$@" -p "$s"; done
+		echo "Starting ntpd..."
+		start-stop-daemon -S -x /usr/sbin/ntpd -- "$@"
+		;;
+	stop)
+		echo "Stopping ntpd..."
+		start-stop-daemon -K -x /usr/sbin/ntpd
+		;;
+	restart)
+		"$0" stop; sleep 1; "$0" start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"; exit 1
+		;;
+esac

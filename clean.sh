@@ -10,7 +10,7 @@ rm -f hw/.design.recent hw/.recent_user_depot.ini hw/11.txt hw/22.txt hw/design_
 if [ "${1:-}" = --all ]; then
 	work=${2:-$HOME/dr1m90-evm-build}
 	# only what the build scripts create, in case the work dir holds anything else
-	(cd "$work" 2>/dev/null && rm -rf linux out fsbl u-boot u-boot-out hpf design.hpf design.bit \
+	(cd "$work" 2>/dev/null && rm -rf linux out busybox fsbl u-boot u-boot-out hpf design.hpf design.bit \
 		fsbl.elf u-boot.bin boot.bif bootgen.log BOOT.bin boot.scr kernel.bin dtb.bin) || true
 	rmdir "$work" 2>/dev/null || true
 fi

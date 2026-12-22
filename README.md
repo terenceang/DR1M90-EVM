@@ -161,8 +161,18 @@ aarch64-linux-gnu-gcc -O2 -Wall -static fbtest.c -o fbtest
 
 ## Clock
 
-Linux sets its time from the board's RTC (PCF8563, `/dev/rtc0`) at boot. Nothing sets the
-time from the network. To set both clocks by hand, in UTC:
+Linux sets its time from the board's RTC (PCF8563, `/dev/rtc0`) at boot. The vendor's root
+filesystem has no internet time sync. To add it, on Linux:
+
+```
+sw/linux/ntp/build.sh <sdk dir>
+```
+
+Copy `build/ntpd` to `/usr/sbin/ntpd` and `sw/linux/ntp/S45ntpd` to `/etc/init.d/` on the
+board, make both executable, and restart. It then corrects the clock whenever the network
+is up, and the kernel saves the time to the RTC. The servers are listed in `S45ntpd`.
+
+To set both clocks by hand, in UTC:
 
 ```
 date -u -s "2026-01-31 12:00:00" && hwclock -u -w
