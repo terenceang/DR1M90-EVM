@@ -1,0 +1,1775 @@
+diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts
+index d3e5b384b646..9065ee383279 100644
+--- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts
++++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-ad101-v20.dts
+@@ -18,52 +18,91 @@ &soc {
+ 	leds {
+ 		compatible = "gpio-leds";
+ 		led1: led1 {
+-			gpios = <&porta 14 GPIO_ACTIVE_HIGH>;
+-			linux,default-trigger = "heartbeat";
+-			status = "disabled";
++			gpios = <&porta 7 GPIO_ACTIVE_HIGH>;
++			//linux,default-trigger = "heartbeat";
++			default-state = "off"; 
++			status = "okay";
+ 		};
+ 		led2: led2 {
+-			gpios = <&porta 13 GPIO_ACTIVE_HIGH>;
+-			linux,default-trigger = "heartbeat";
+-			status = "disabled";
++			gpios = <&porta 8 GPIO_ACTIVE_HIGH>;
++			//linux,default-trigger = "heartbeat";
++			default-state = "off"; 
++			status = "okay";
+ 		};
+ 		led3: led3 {
+-			gpios = <&porta 12 GPIO_ACTIVE_HIGH>;
++			gpios = <&porta 0 GPIO_ACTIVE_HIGH>;
+ 			linux,default-trigger = "heartbeat";
+-			status = "disabled";
++			status = "okay";
++		};
++		led4: led4 {
++			gpios = <&portc 8 GPIO_ACTIVE_HIGH>;
++			//linux,default-trigger = "heartbeat";
++			default-state = "off"; 
++			status = "okay";
++		};
++		led5: led5 {
++			gpios = <&portc 9 GPIO_ACTIVE_HIGH>;
++			//linux,default-trigger = "heartbeat";
++			default-state = "off"; 
++			status = "okay";
+ 		};
+ 	};
++		watchdog {
++        compatible = "linux,wdt-gpio";
++        gpios = <&portc 10 GPIO_ACTIVE_HIGH>;
++        hw_algo = "toggle";
++        hw_margin_ms = <200>;
++    };
+ 
+ 	keys {
+ 		compatible = "gpio-keys";
++		sw5: sw5 {					//触摸按键
++			gpios = <&portc 4 GPIO_ACTIVE_HIGH>;
++			linux,code = <108>;
++			status = "okay";
++		};
+ 		sw6: sw6 {
+-			gpios = <&porta 10 GPIO_ACTIVE_LOW>;
++			gpios = <&porta 12 GPIO_ACTIVE_LOW>;
+ 			linux,code = <103>;
+-			status = "disabled";
++			status = "okay";
+ 		};
+-		sw8: sw8 {
++		sw7: sw7 {
+ 			gpios = <&porta 11 GPIO_ACTIVE_HIGH>;
+-			linux,code = <108>;
+-			status = "disabled";
++			linux,code = <105>;
++			status = "okay";
+ 		};
+-		sw5: sw5 {
+-			gpios = <&portc 0 GPIO_ACTIVE_HIGH>;
+-			linux,code = <108>;
+-			status = "disabled";
++		sw8: sw8 {
++			gpios = <&portc 6 GPIO_ACTIVE_HIGH>;
++			linux,code = <106>;
++			status = "okay";
++		};
++		sw9: sw9 {
++			gpios = <&portc 7 GPIO_ACTIVE_HIGH>;
++			linux,code = <28>;
++			status = "okay";
+ 		};
+ 	};
+ 
++	beeper: beeper {
++        compatible = "hzhy_gpio-beeper";
++        status = "okay";
++		beeper_child {
++                gpios = <&portc 5 GPIO_ACTIVE_HIGH>;
++                // active-low; // 可选
++            };
++    };
++
+ 	reset: reset-controller {
+ 		compatible = "anlogic,reset-controller";
+ 		#reset-cells = <1>;
+-		reset-gpios = <&porta 7 GPIO_ACTIVE_LOW>, <&porta 8 GPIO_ACTIVE_LOW>;
++		reset-gpios = <&porta 9 GPIO_ACTIVE_LOW>;	
+ 		reset-delays = <10>, <10>;
+ 		reset-post-delays = <0>, <100>;
+ 	};
+ };
+ 
+ &serial0 {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &serial1 {
+@@ -72,52 +111,64 @@ &serial1 {
+ 
+ &i2c0 {
+ 	status = "okay";
+-
+-	i2c-mux@74 {
+-		compatible = "nxp,pca9548";
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-		reg = <0x74>;
++	clock-frequency=<100000>;
++	m24c08: eeprom@50 {
++		compatible = "atmel,24c02";
++		reg = <0x50>;
++		pagesize = <32>;
++		//address-width = <8>;
+ 		status = "okay";
+-
+-		i2c@2 {
+-			#address-cells = <1>;
+-			#size-cells = <0>;
+-			reg = <2>;
+-			/*
+-			 * IIC_EEPROM 1kB memory which uses 256B blocks
+-			 * where every block has different address.
+-			 *    0 - 256B address 0x54
+-			 * 256B - 512B address 0x55
+-			 * 512B - 768B address 0x56
+-			 * 768B - 1024B address 0x57
+-			 */
+-			m24c08: eeprom@54 {
+-				compatible = "atmel,24c08";
+-				reg = <0x54>;
+-				pagesize = <16>;
+-				address-width = <8>;
+-				status = "okay";
+-			};
+-		};
+-
+-		i2c@3 {
+-			#address-cells = <1>;
+-			#size-cells = <0>;
+-			reg = <3>;
+-			ds1337: rtc@68 {
+-				compatible = "dallas,ds1337";
+-				reg = <0x68>;
+-				trickle-resistor-ohms = <250>;
+-				status = "okay";
+-			};
+-		};
+-
+ 	};
++	pcf8563: rtc@51 {
++		compatible = "nxp,pcf8563";
++		reg = <0x51>;
++		//trickle-resistor-ohms = <250>;
++		status = "okay";
++	};
++	
++	
+ };
+ 
++
+ &i2c1 {
+-	status = "disabled";
++    status = "okay";
++    clock-frequency = <100000>;
++    
++    touchscreen@14 {
++        status = "disabled";
++        compatible = "goodix,gt9xx";
++        reg = <0x14>;
++        
++        /* 中断配置 */
++        interrupt-parent = <&portc>;
++        interrupts = <2 IRQ_TYPE_EDGE_FALLING>;  // 根据实际硬件连接调整
++        
++        /* GPIO 配置 */
++        reset-gpios = <&portc 3 GPIO_ACTIVE_LOW>;
++        interrupt-gpios = <&portc 2 GPIO_ACTIVE_LOW>;
++        
++        /* 触摸屏参数 */
++        touchscreen-size-x = <800>;
++        touchscreen-size-y = <480>;
++        touchscreen-max-w = <800>;      // 最大触摸宽度
++        touchscreen-max-p = <255>;       // 最大压力值
++        touchscreen-max-id = <5>;        // 最大触摸点数
++        
++        /* 功能配置 */
++        goodix,driver-send-cfg = <1>;    // 驱动发送配置
++        goodix,swap-x2y = <0>;           // 是否交换XY坐标
++        goodix,slide-wakeup = <0>;       // 滑动手势唤醒
++        goodix,auto-update = <0>;        // 自动固件更新
++        goodix,esd-protect = <1>;        // ESD保护
++        goodix,type-a-report = <0>;      // 使用Type B报告协议
++        
++        /* 按键配置（如果有） */
++       // touchscreen-key-map = <0 0 0 0>; // 根据需要设置按键码
++        
++        /* 电源配置 */
++        // vdd_ana-supply = <&reg_3v3>;     // 模拟电源
++        // vcc_i2c-supply = <&reg_3v3>;     // I2C电源
++    };
+ };
+ 
+ &gpio0 {
+@@ -138,7 +189,7 @@ &gpio3 {
+ 
+ &eqos0 {
+ 	phy-handle = <&eth_phy1>;
+-	resets = <&reset 1>;
++/*	resets = <&reset 1>;*/
+ 	reset-names = "stmmaceth";
+ 	status = "okay";
+ };
+@@ -172,9 +223,6 @@ &axidmac {
+ 	status = "okay";
+ };
+ 
+-&watchdog0 {
+-	status = "disabled";
+-};
+ 
+ &ipmscan0 {
+ 	status = "okay";
+@@ -200,12 +248,6 @@ &qspi0 {
+ 	rx-sample-delay-ns = <5>;
+ 	status = "okay";
+ 
+-	//spidev@0 {
+-	//	compatible = "rohm,dh2228fv";
+-	//	reg = <0>;
+-	//	spi-max-frequency = <8000000>;
+-	//};
+-
+ 	flash0: flash@0 {
+ 		compatible = "jedec,spi-nor";
+ 		label = "alspinor";
+@@ -214,10 +256,6 @@ flash0: flash@0 {
+ 		spi-rx-bus-width = <4>;
+ 		spi-max-frequency = <AL_QSPI_MAX_FREQUENCY>;
+ 	};
+-
+-	//num-cs = <2>;
+-	//cs-gpios = <&gpio0 13 0>,
+-	//<&gpio0 14 0>;
+ };
+ 
+ &spi0 {
+@@ -257,3 +295,16 @@ &adc {
+ &smcc {
+ 	status = "disabled";
+ };
++
++
++&reserved_memory {
++	ubmem: ubmem {
++		no-map;
++		reg = <0x0 0x200000 0x0 0x200000>;
++	};
++};
++
++&watchdog0 {
++	rmod = <2>; // RMOD_RESET = 1, RMOD_IRQ = 2
++	status = "okay";
++};
+\ No newline at end of file
+diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
+index 2a83cf3c6be7..73e84d8b1709 100644
+--- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
++++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90-softip.dts
+@@ -73,9 +73,11 @@ axi_gpio1: gpio@1f1000000 {
+ 		status = "disabled";
+ 	};
+ 
+-	axi_i2c0: axi_i2c@80030000 {
++/*	axi_i2c0: axi_i2c@80030000 {*/
++	axi_i2c0: axi_i2c@A0000000 {
+ 		compatible = "anlogic-axi-i2c-controller";
+-		reg = <0 0x80030000 0 0x10000>;
++	//	reg = <0 0x80030000 0 0x10000>;
++		reg = <0 0xA0000000 0 0x10000>;
+ 		interrupt-parent = <&gic>;
+ 		interrupts = <GIC_SPI 85 IRQ_TYPE_LEVEL_HIGH>;
+ 		input-frequency = <75000000>;
+@@ -85,7 +87,7 @@ axi_i2c0: axi_i2c@80030000 {
+ 		i2c-sda-hold-time-ns = <300>;
+ 		#address-cells = <1>;
+ 		#size-cells = <0>;
+-		status = "disabled";
++		status = "okay";
+ 	};
+ 
+ 	axi_i2c1: axi_i2c@1f1030000 {
+@@ -153,25 +155,128 @@ axi_qspi0: spi@80000000 {
+ 		al-spi-mode = <0>;
+ 		al-spi-memory = <3>;
+ 	};
++	// vdmatest_1: vdmatest@1 {
++	// 	compatible ="anlogic,axi-vdma-test";
++	// 	anlogic,num-fstores = <0x5>;
++	// 	dmas = <&axi_vdma 0
++	// 		&axi_vdma 1>;
++	// 	dma-names = "vdma0", "vdma1";
++	// };
++	
++	// axi_vdma: axivdma@80200000 { 
++	// 		status = "okay";
++	// 		compatible = "anlogic,axi-vdma"; 
++	// 		#dma-cells = <1>; 
++	// 		reg = <0x0 0x80200000 0x0 0x10000>; 
++	// 		interrupt-parent = <&gic>; 
++	// 		interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>; 
++	// 		anlogic,num-fstores = <0x1>; 
++	// 		anlogic,flush-fsync = <0x1>; 
++	// 		anlogic,addrwidth = <64>; 
++	// 		dma-channel@80200000 { 
++	// 			compatible = "anlogic,axi-vdma-mm2s-channel"; 
++	// 			interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>;  
++	// 			anlogic,datawidth = <64>; 
++	// 		};
++	// 	};
++vdmafb@80100000 {                         // base address is from td project
++		compatible = "anlogic,vdmafb";
++		reg = <0x0 0x80100000 0x0 0x1000>;    // base address is from td project, range is:0x1000
++		dmas = <&axi_vdma0 0>;                // The name must match the name in the soc_plat_pl.dtsi(included in hpf), especially when using multiple VDMA.
++		dma-names = "vdma";
++		pixel-format = "RGB888";
++		ddc-i2c-bus = <&i2c1>;                      // HDMI DDC (schematic IIC2)
++		hpd-gpios = <&portc 11 GPIO_ACTIVE_HIGH>;   // PL GPIO 11
++		display-timings {
++			native-mode = <&timing_1280x720>; // Resolution selection 
++			timing_800x480: timing0 {
++				clock-frequency = <25000000>;
++				hactive = <800>;
++				vactive = <480>;
++				hback-porch = <30>;
++				hfront-porch = <80>;
++				hsync-len = <10>;
++				vback-porch = <10>;
++				vfront-porch = <25>;
++				vsync-len = <5>;
++				hsync-active = <0>;
++				vsync-active = <0>;
++				de-active = <1>;
++				pixelclk-active = <0>;
++			};
++			timing_1920x1080: timing1 {
++				clock-frequency = <150000000>;
++				hactive = <1920>;
++				vactive = <1080>;
++				hback-porch = <148>;
++				hfront-porch = <88>;
++				hsync-len = <44>;
++				vback-porch = <36>;
++				vfront-porch = <4>;
++				vsync-len = <5>;
++				hsync-active = <0>;
++				vsync-active = <0>;
++				de-active = <1>;
++				pixelclk-active = <0>;
++			};
++			timing_1280x720: timing2 {
++				clock-frequency = <75000000>;
++				hactive = <1280>;
++				vactive = <720>;
++				hback-porch = <220>;
++				hfront-porch = <110>;
++				hsync-len = <40>;
++				vback-porch = <20>;
++				vfront-porch = <5>;
++				vsync-len = <5>;
++				hsync-active = <0>;
++				vsync-active = <0>;
++				de-active = <1>;
++				pixelclk-active = <0>;
++			};
++			timing_800x600: timing3 {
++				clock-frequency = <40000000>;
++				hactive = <800>;
++				vactive = <600>;
++				hback-porch = <88>;
++				hfront-porch = <40>;
++				hsync-len = <128>;
++				vback-porch = <23>;
++				vfront-porch = <1>;
++				vsync-len = <4>;
++				hsync-active = <0>;
++				vsync-active = <0>;
++				de-active = <1>;
++				pixelclk-active = <0>;
++			};
++		};
++	};
+ 
+-	axi_vdma0: axivdma@80002000 {
++axi_dynclk@80101000 {                  // base address = vdmafb base address + 0x1000
++	compatible = "anlogic,dynclk";    
++	reg = <0x0 0x80101000 0x0 0x1000>; // base address = vdmafb base address + 0x1000, range = 0x1000
++	refclk = <50000000>;			   // ref clock frequency
++	expclk = <25000000>;              // Pixel clock frequency
++};
++	
++	axi_vdma0: axivdma@80200000 {
+ 		compatible = "anlogic,axi-vdma";
+ 		#dma-cells = <1>;
+-		reg = <0x0 0x80002000 0x0 0x10000 >;
++		reg = <0x0 0x80200000 0x0 0x10000 >;
+ 		interrupt-parent = <&gic>;
+ 		interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>, <GIC_SPI 82 IRQ_TYPE_EDGE_RISING>;
+ 		anlogic,num-fstores = <0x5>;
+ 		anlogic,flush-fsync = <0x1>;
+ 		anlogic,addrwidth = <0x20>;
+-		status = "disabled";
++		status = "okay";
+ 
+-		dma-channel@80002000 {
++		dma-channel@80200000 {
+ 			compatible = "anlogic,axi-vdma-mm2s-channel";
+ 			interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>;
+ 			anlogic,datawidth = <0x20>;
+ 		} ;
+ 
+-		dma-channel@80002030 {
++		dma-channel@80200030 {
+ 			compatible = "anlogic,axi-vdma-s2mm-channel";
+ 			interrupts = <GIC_SPI 82 IRQ_TYPE_EDGE_RISING>;
+ 			anlogic,datawidth = <0x20>;
+@@ -311,3 +416,4 @@ axi_ethernet_eth_phy0: phy@1 {
+ 		};
+ 	};
+ };
++
+diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts
+index 5a27013f3952..54a1503b3a3e 100644
+--- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts
++++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts
+@@ -6,7 +6,7 @@
+ 
+ / {
+ 	aliases {
+-		uart0 = &serial1;
++		uart0 = &serial0;
+ 		eqos0 = &eqos0;
+ 		ethernet0 = &eqos0;
+ 		ethernet1 = &eqos1;
+@@ -15,8 +15,9 @@ aliases {
+ 	};
+ 
+ 	chosen: chosen {
+-		bootargs = "console=ttyS0,115200n8 earlycon=uart,mmio32,0xf8401000 loglevel=8";
+-		stdout-path = &serial1;
++		bootargs = "console=ttyS0,115200n8 earlycon=uart,mmio32,0xf8400000 loglevel=8";
++		stdout-path = &serial0;
++		hostname = "HZHY_DR1_M90";
+ 	};
+ 
+ 	reserved_memory: reserved-memory {
+@@ -143,6 +144,7 @@ spidev@0 {
+ &spi0_slave {
+ 	slave@0 {
+ 		compatible = "rohm,dh2228fv";
++		reg = <0>;
+ 		spi-max-frequency = <AL_SPI0_MAX_FREQUENCY>;
+ 	};
+ };
+@@ -161,6 +163,7 @@ spidev@0 {
+ &spi1_slave {
+ 	slave@0 {
+ 		compatible = "rohm,dh2228fv";
++		reg = <0>;
+ 		spi-max-frequency = <AL_SPI1_MAX_FREQUENCY>;
+ 	};
+ };
+@@ -170,7 +173,7 @@ &eqos0 {
+ };
+ 
+ &eqos1 {
+-	phy-mode = AL_ETH1_PHY_MODE;
++	phy-mode = "mii";
+ };
+ 
+ &usb_otg0 {
+diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi
+index 5267c83daed6..27c652528939 100644
+--- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi
++++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi
+@@ -465,7 +465,7 @@ eqos0: ethernet0@F8100000 {
+ 			snps,pbl = <2>;
+ 			snps,en-tx-lpi-clockgating;
+ 			snps,tso;
+-			phy-addr = <0x001>;
++			phy-addr = <0x007>;
+ 
+ 			mdio {
+ 				compatible = "snps,dwmac-mdio";
+@@ -478,18 +478,18 @@ eth_phy0: ethernet-phy@0 {
+ 					reset-assert-us = <10000>;
+ 					reset-deassert-us = <30000>;
+ 					cfg_ctrl_gbe = <0xf8800140>;
+-					phase-100M = <0x52>;
+-					phase-1000M = <0x51>;
++					phase-100M = <0x14a1>;
++					phase-1000M = <0x1461>;
+ 				};
+ 
+ 				eth_phy1: ethernet-phy@1 {
+ 					/* Motorcomm YT8531 (0x4f51e91b) */
+-					reg = <0>;
++					reg = <7>;
+ 					yt,phy-delay = <0x001f>;
+ 					phy-connection-type = "rgmii-id";
+ 					cfg_ctrl_gbe = <0xf8800140>;
+-					phase-100M = <0x0D>;
+-					phase-1000M = <0x18>;
++					phase-100M = <0x1461>;
++					phase-1000M = <0x621>;
+ 				};
+ 			};
+ 		};
+@@ -523,18 +523,18 @@ eth_phy2: ethernet-phy@2 {
+ 					reset-assert-us = <10000>;
+ 					reset-deassert-us = <30000>;
+ 					cfg_ctrl_gbe = <0xf8800144>;
+-					phase-100M = <0x52>;
+-					phase-1000M = <0x51>;
++					phase-100M = <0x14a1>;
++					phase-1000M = <0x1461>;
+ 				};
+ 
+ 				eth_phy3: ethernet-phy@3 {
+ 					/* Motorcomm YT8531 (0x4f51e91b) */
+-					reg = <0>;
++					reg = <2>;
+ 					yt,phy-delay = <0x001f>;
+-					phy-connection-type = "rgmii-id";
++					phy-connection-type = "mii";
+ 					cfg_ctrl_gbe = <0xf8800144>;
+-					phase-100M = <0x0D>;
+-					phase-1000M = <0x18>;
++					phase-100M = <0x4310>;
++					phase-1000M = <0x621>;
+ 				};
+ 			};
+ 		};
+diff --git a/arch/arm64/configs/anlogic_dr1m90_defconfig b/arch/arm64/configs/anlogic_dr1m90_defconfig
+index d08bc47dfbff..48de109394f5 100644
+--- a/arch/arm64/configs/anlogic_dr1m90_defconfig
++++ b/arch/arm64/configs/anlogic_dr1m90_defconfig
+@@ -199,7 +199,10 @@ CONFIG_INPUT_EVDEV=y
+ CONFIG_KEYBOARD_GPIO=y
+ CONFIG_KEYBOARD_GPIO_POLLED=y
+ CONFIG_KEYBOARD_MATRIX=y
++CONFIG_INPUT_TOUCHSCREEN=y
++CONFIG_TOUCHSCREEN_GT9XX=y
+ CONFIG_INPUT_MISC=y
++CONFIG_INPUT_GPIO_BEEPER=y
+ CONFIG_SERIO_SERPORT=m
+ CONFIG_SERIO_RAW=m
+ CONFIG_SERIO_ALTERA_PS2=m
+@@ -255,6 +258,7 @@ CONFIG_DEVFREQ_THERMAL=y
+ CONFIG_THERMAL_EMULATION=y
+ CONFIG_WATCHDOG=y
+ CONFIG_DW_WATCHDOG=y
++CONFIG_ANLOGIC_SOFT_REBOOT=y
+ CONFIG_REGULATOR=y
+ # CONFIG_MEDIA_CEC_SUPPORT is not set
+ CONFIG_MEDIA_SUPPORT=y
+@@ -262,13 +266,14 @@ CONFIG_VIDEO_FIXED_MINOR_RANGES=y
+ CONFIG_MEDIA_USB_SUPPORT=y
+ CONFIG_USB_VIDEO_CLASS=y
+ CONFIG_V4L_PLATFORM_DRIVERS=y
++CONFIG_VIDEO_OV5640=y
+ CONFIG_FB=y
+ CONFIG_FIRMWARE_EDID=y
+ CONFIG_FB_MODE_HELPERS=y
+ CONFIG_FB_TILEBLITTING=y
+-CONFIG_FB_SIMPLE=y
+ CONFIG_FB_ANLOGIC=y
+ CONFIG_ANLOGIC_DYNCLK=y
++CONFIG_FB_SIMPLE=y
+ CONFIG_FRAMEBUFFER_CONSOLE=y
+ CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
+ CONFIG_LOGO=y
+@@ -305,12 +310,10 @@ CONFIG_LEDS_TRIGGER_GPIO=y
+ CONFIG_LEDS_TRIGGER_DEFAULT_ON=y
+ CONFIG_RTC_CLASS=y
+ CONFIG_RTC_DRV_DS1307=y
++CONFIG_RTC_DRV_PCF8563=y
+ CONFIG_DMADEVICES=y
+ CONFIG_DMADEVICES_DEBUG=y
+ CONFIG_PL330_DMA=y
+-CONFIG_ANLOGIC_DMA=y
+-CONFIG_AXI_DMA=y
+-CONFIG_AXI_VDMA=y
+ CONFIG_DW_DMAC=y
+ CONFIG_DMATEST=y
+ CONFIG_SYNC_FILE=y
+diff --git a/drivers/leds/Kconfig b/drivers/leds/Kconfig
+index 509d03eb3e8d..1b5c26c4030d 100644
+--- a/drivers/leds/Kconfig
++++ b/drivers/leds/Kconfig
+@@ -864,6 +864,12 @@ config LEDS_ACER_A500
+ 	help
+ 	  This option enables support for the Power Button LED of
+ 	  Acer Iconia Tab A500.
++config GPIO_BEEPER
++	tristate "GPIO Beeper support"
++	depends on OF && GPIOLIB
++	help
++	  This enables support for GPIO connected beepers that create
++	  a character device in /dev/beeper.
+ 
+ source "drivers/leds/blink/Kconfig"
+ 
+diff --git a/drivers/leds/Makefile b/drivers/leds/Makefile
+index 4fd2f92cd198..bb5e2f029821 100644
+--- a/drivers/leds/Makefile
++++ b/drivers/leds/Makefile
+@@ -27,6 +27,7 @@ obj-$(CONFIG_LEDS_CPCAP)		+= leds-cpcap.o
+ obj-$(CONFIG_LEDS_DA903X)		+= leds-da903x.o
+ obj-$(CONFIG_LEDS_DA9052)		+= leds-da9052.o
+ obj-$(CONFIG_LEDS_GPIO)			+= leds-gpio.o
++obj-y		+= hzhy_beeper.o
+ obj-$(CONFIG_LEDS_GPIO_REGISTER)	+= leds-gpio-register.o
+ obj-$(CONFIG_LEDS_HP6XX)		+= leds-hp6xx.o
+ obj-$(CONFIG_LEDS_INTEL_SS4200)		+= leds-ss4200.o
+diff --git a/drivers/leds/hzhy_beeper.c b/drivers/leds/hzhy_beeper.c
+new file mode 100755
+index 000000000000..bdf65f68fe61
+--- /dev/null
++++ b/drivers/leds/hzhy_beeper.c
+@@ -0,0 +1,276 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Beeper driver for GPIOs
++ *
++ * Based on GPIO LED driver
++ */
++
++#include <linux/err.h>
++#include <linux/gpio.h>
++#include <linux/gpio/consumer.h>
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/property.h>
++#include <linux/slab.h>
++#include <linux/cdev.h>
++#include <linux/fs.h>
++#include <linux/uaccess.h>
++#include <linux/leds.h>
++
++struct gpio_beeper_data {
++	struct gpio_desc *gpiod;
++	u8 can_sleep;
++	u8 active_low;
++	struct cdev cdev;
++	dev_t devno;
++	struct class *class;
++	struct device *device;
++};
++
++static struct gpio_beeper_data *beeper_data;
++
++static int beeper_open(struct inode *inode, struct file *file)
++{
++	file->private_data = beeper_data;
++	return 0;
++}
++
++static int beeper_release(struct inode *inode, struct file *file)
++{
++	return 0;
++}
++
++static ssize_t beeper_write(struct file *file, const char __user *buf,
++			   size_t count, loff_t *ppos)
++{
++	struct gpio_beeper_data *beeper = file->private_data;
++	char val;
++	int level;
++
++	if (count != 1)
++		return -EINVAL;
++
++	if (copy_from_user(&val, buf, 1))
++		return -EFAULT;
++
++	/* '1' or 'y' or 'Y' to turn on, anything else to turn off */
++	if (val == '1' || val == 'y' || val == 'Y')
++		level = 1;
++	else
++		level = 0;
++
++	/* Handle active low */
++	if (beeper->active_low)
++		level = !level;
++
++	if (beeper->can_sleep)
++		gpiod_set_value_cansleep(beeper->gpiod, level);
++	else
++		gpiod_set_value(beeper->gpiod, level);
++
++	return count;
++}
++
++static long beeper_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	struct gpio_beeper_data *beeper = file->private_data;
++	int level;
++	int ret = 0;
++
++	switch (cmd) {
++	case 0: /* OFF */
++		level = 0;
++		break;
++	case 1: /* ON */
++		level = 1;
++		break;
++	default:
++		return -EINVAL;
++	}
++
++	/* Handle active low */
++	if (beeper->active_low)
++		level = !level;
++
++	if (beeper->can_sleep)
++		gpiod_set_value_cansleep(beeper->gpiod, level);
++	else
++		gpiod_set_value(beeper->gpiod, level);
++
++	return ret;
++}
++
++static const struct file_operations beeper_fops = {
++	.owner = THIS_MODULE,
++	.open = beeper_open,
++	.release = beeper_release,
++	.write = beeper_write,
++	.unlocked_ioctl = beeper_ioctl,
++};
++
++static int create_gpio_beeper(struct platform_device *pdev,
++			     struct gpio_beeper_data *beeper_dat,
++			     struct fwnode_handle *fwnode)
++{
++	struct device *dev = &pdev->dev;
++	int ret;
++	int state;
++
++	/* Get GPIO descriptor */
++	beeper_dat->gpiod = devm_fwnode_get_gpiod_from_child(dev, NULL, fwnode,
++							    GPIOD_OUT_LOW,
++							    NULL);
++	if (IS_ERR(beeper_dat->gpiod))
++		return PTR_ERR(beeper_dat->gpiod);
++
++	beeper_dat->can_sleep = gpiod_cansleep(beeper_dat->gpiod);
++
++	/* Check if active low */
++	if (fwnode_property_read_bool(fwnode, "active-low"))
++		beeper_dat->active_low = 1;
++	else
++		beeper_dat->active_low = 0;
++
++	/* Set initial state to OFF */
++	state = 0;
++	if (beeper_dat->active_low)
++		state = !state;
++
++	ret = gpiod_direction_output(beeper_dat->gpiod, state);
++	if (ret < 0)
++		return ret;
++
++	/* Set consumer name */
++	gpiod_set_consumer_name(beeper_dat->gpiod, "beeper");
++
++	return 0;
++}
++
++static int gpio_beeper_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct fwnode_handle *child;
++	struct gpio_beeper_data *beeper_dat;
++	int ret;
++	dev_t devno;
++
++	/* We only support one beeper device */
++	if (beeper_data)
++		return -EBUSY;
++
++	/* Allocate beeper data */
++	beeper_dat = devm_kzalloc(dev, sizeof(*beeper_dat), GFP_KERNEL);
++	if (!beeper_dat)
++		return -ENOMEM;
++
++	/* Get the first child node */
++	child = device_get_next_child_node(dev, NULL);
++	if (!child) {
++		dev_err(dev, "No child node found\n");
++		return -ENODEV;
++	}
++
++	/* Create GPIO beeper */
++	ret = create_gpio_beeper(pdev, beeper_dat, child);
++	fwnode_handle_put(child);
++	if (ret < 0) {
++		dev_err(dev, "Failed to create GPIO beeper: %d\n", ret);
++		return ret;
++	}
++
++	/* Allocate character device region */
++	ret = alloc_chrdev_region(&devno, 0, 1, "beeper");
++	if (ret < 0) {
++		dev_err(dev, "Failed to allocate chrdev region: %d\n", ret);
++		return ret;
++	}
++	beeper_dat->devno = devno;
++
++	/* Initialize character device */
++	cdev_init(&beeper_dat->cdev, &beeper_fops);
++	beeper_dat->cdev.owner = THIS_MODULE;
++
++	/* Add character device */
++	ret = cdev_add(&beeper_dat->cdev, beeper_dat->devno, 1);
++	if (ret) {
++		dev_err(dev, "Failed to add cdev: %d\n", ret);
++		goto err_cdev;
++	}
++
++	/* Create device class */
++	beeper_dat->class = class_create(THIS_MODULE, "beeper");
++	if (IS_ERR(beeper_dat->class)) {
++		ret = PTR_ERR(beeper_dat->class);
++		dev_err(dev, "Failed to create class: %d\n", ret);
++		goto err_class;
++	}
++
++	/* Create device node */
++	beeper_dat->device = device_create(beeper_dat->class, NULL,
++					  beeper_dat->devno, NULL, "beeper");
++	if (IS_ERR(beeper_dat->device)) {
++		ret = PTR_ERR(beeper_dat->device);
++		dev_err(dev, "Failed to create device: %d\n", ret);
++		goto err_device;
++	}
++
++	/* Store global reference */
++	beeper_data = beeper_dat;
++	platform_set_drvdata(pdev, beeper_dat);
++
++	dev_info(dev, "GPIO beeper initialized successfully\n");
++	return 0;
++
++err_device:
++	class_destroy(beeper_dat->class);
++err_class:
++	cdev_del(&beeper_dat->cdev);
++err_cdev:
++	unregister_chrdev_region(beeper_dat->devno, 1);
++	return ret;
++}
++
++static int gpio_beeper_remove(struct platform_device *pdev)
++{
++	struct gpio_beeper_data *beeper_dat = platform_get_drvdata(pdev);
++
++	if (beeper_dat) {
++		/* Turn off beeper before removal */
++		gpiod_set_value(beeper_dat->gpiod, 0);
++
++		/* Cleanup device */
++		if (beeper_dat->device)
++			device_destroy(beeper_dat->class, beeper_dat->devno);
++		if (beeper_dat->class)
++			class_destroy(beeper_dat->class);
++		cdev_del(&beeper_dat->cdev);
++		unregister_chrdev_region(beeper_dat->devno, 1);
++
++		beeper_data = NULL;
++	}
++
++	return 0;
++}
++
++static const struct of_device_id of_gpio_beeper_match[] = {
++	{ .compatible = "hzhy_gpio-beeper", },
++	{},
++};
++MODULE_DEVICE_TABLE(of, of_gpio_beeper_match);
++
++static struct platform_driver gpio_beeper_driver = {
++	.probe		= gpio_beeper_probe,
++	.remove		= gpio_beeper_remove,
++	.driver		= {
++		.name	= "hzhy_gpio-beeper",
++		.of_match_table = of_gpio_beeper_match,
++	},
++};
++
++module_platform_driver(gpio_beeper_driver);
++
++MODULE_AUTHOR("HZHY beeper");
++MODULE_DESCRIPTION("GPIO Beeper driver with character device");
++MODULE_LICENSE("GPL");
+\ No newline at end of file
+diff --git a/drivers/video/fbdev/Kconfig b/drivers/video/fbdev/Kconfig
+index 956caf0f5140..8e10292b61eb 100644
+--- a/drivers/video/fbdev/Kconfig
++++ b/drivers/video/fbdev/Kconfig
+@@ -371,6 +371,20 @@ config FB_APOLLO
+ 	default y
+ 	select FB_CFB_FILLRECT
+ 	select FB_CFB_IMAGEBLIT
++#hzhy add
++	config FB_ANLOGIC
++ tristate "Anlogic frame buffer support"
++	depends on FB
++	default n
++	select ANLOGIC_DMA
++	select AXI_DMA
++	select AXI_VDMA
++	select VIDEOMODE_HELPERS
++
++config ANLOGIC_DYNCLK
++	tristate "Anlogic dynclk support"
++	depends on FB
++	default n
+ 
+ config FB_Q40
+ 	bool
+diff --git a/drivers/video/fbdev/anlogic-dynclk.c b/drivers/video/fbdev/anlogic-dynclk.c
+index 61cb99d2a87b..a1712e3d94d1 100644
+--- a/drivers/video/fbdev/anlogic-dynclk.c
++++ b/drivers/video/fbdev/anlogic-dynclk.c
+@@ -1,162 +1,319 @@
+ // SPDX-License-Identifier: GPL-2.0
+ /*
+- * Anlogic dynamic clock Driver
++ * Anlogic dynamic clock Driver - Simplified version (Fractional divider only, Single channel PLL)
+  *
+  * Copyright (c) 2025 anlogic Technologies Co., Ltd.
++ * 20250913 suport simplified fractional mode
+  */
+ 
++
+ #include <linux/module.h>
+ #include <linux/platform_device.h>
+ #include <linux/io.h>
+ #include <linux/of.h>
++#include <linux/delay.h>
++
++// PLL register address definitions
++#define PLL_N_ADDR              0x04    // N divider coefficient register address
++#define PLL_M_ADDR              0x12    // M divider coefficient register address
++#define PLL_M_FRAC_LOW_ADDR     0x10    // M divider fractional part low 8 bits register address
++#define PLL_M_FRAC_HIGH_ADDR    0x11    // M divider fractional part high 4 bits register address
++#define PLL_C0_DIV_ADDR         0x27    // C0 divider register address
++#define PLL_C0_DUTY_ADDR        0x24    // C0 duty cycle register address
++
++
++// bus address offset definitions
++#define PLL_BASE_ADDR           0x00    // PLL base address offset
++#define PLL_OUTPUT_CTRL_ADDR    0x0C    // Output clock path control register address
++#define PLL_LOCK_STATUS_ADDR    0x08    // PLL lock status register address
+ 
+-#define CHECK_MAX (2000 * 1000)
+-#define CHECK_MIN (800  * 1000)
+-#define DIV_MAX 128
++// PLL parameter definitions - optimized for higher VCO
++#define PLL_VCO_MIN_HZ      800000000UL   // VCO minimum frequency (Hz)
++#define PLL_VCO_MAX_HZ      2000000000UL  // VCO maximum frequency (Hz)
++#define PLL_VCO_PREFERRED_MIN_HZ  1600000000UL  // Preferred VCO minimum for better performance
++#define PLL_N_MIN           1             // N divider minimum value
++#define PLL_N_MAX           127           // N divider maximum value
++#define PLL_M_INT_MIN       3             // M divider integer part minimum value
++#define PLL_M_INT_MAX       126           // M divider integer part maximum value
++#define PLL_C_MIN           1             // C divider minimum value
++#define PLL_C_MAX           128           // C divider maximum value
++#define FRAC_PRECISION      4096          // 12-bit fractional precision (2^12)
++#define MIN_DUTY_CYCLES     4             // Minimum duty cycles for reasonable duty ratio
+ 
+-#define PLL_DIV			0x04
+-#define PLL_MUL			0x12
+-#define PLL_DUTY		0x24
+-#define PLL_OUT_DIV		0x27
++// PLL register write macro
++#define pll_write_reg(base, reg, val) do { \
++    printk("PLL write: reg=0x%02x, value=0x%02x\n", (reg), (val)); \
++    writel(((val) | ((reg<<8)&0xff00)), (base) ); \
++} while(0)
+ 
+ struct dynclk_dev {
+-	struct platform_device *pdev;
+-	void __iomem *base;
+-	unsigned int refclk;
+-	unsigned int expclk;
++    struct platform_device *pdev;
++    void __iomem *base;
++    unsigned int refclk;  // Hz unit
++    unsigned int expclk;  // Hz unit
+ };
+ 
+-static int dynclk_set(struct dynclk_dev *clkdev)
+-{
+-	unsigned int clk_m = 1, clk_n = 1;
+-	unsigned int clk_div = 0;
+-	unsigned int best_m = 0, best_n = 0, best_d = 0;
+-	unsigned int best_deep = 0;
+-	unsigned int best_clko = 0, best_check = 0;
+-
+-	unsigned int check_best = 0;
+-
+-	unsigned int refclk = (unsigned int)(clkdev->refclk / 1000);
+-	unsigned int expclk = (unsigned int)(clkdev->expclk / 1000);
+-	void __iomem *base = clkdev->base;
+-
+-	while (check_best == 0) {
+-		if ((refclk * clk_m / clk_n > CHECK_MIN)
+-		&& (refclk * clk_m / clk_n < CHECK_MAX)) {
+-			for (clk_div = 2; clk_div <= DIV_MAX; clk_div++) {
+-				best_clko = refclk * clk_m / clk_n / clk_div;
+-				if (best_clko == expclk) {
+-					best_m = clk_m;
+-					best_n = clk_n;
+-					best_d = clk_div;
+-					best_deep = best_check;
+-					check_best = 1;
+-					break;
+-				}
+-				if (best_clko > expclk)
+-					best_check = best_clko - expclk;
+-				else
+-					best_check = expclk - best_clko;
+-
+-				if (best_check < best_deep) {
+-					best_m    = clk_m;
+-					best_n    = clk_n;
+-					best_d    = clk_div;
+-					best_deep = best_check;
+-				}
+-			}
+-			if (clk_n == DIV_MAX) {
+-				if (clk_m == DIV_MAX)
+-					break;
+-				clk_n = 1;
+-				clk_m++;
+-			} else {
+-				clk_n++;
+-			}
+-		} else {
+-			if (clk_n == DIV_MAX) {
+-				if (clk_m == DIV_MAX)
+-					break;
+-				clk_n = 1;
+-				clk_m++;
+-			} else {
+-				clk_n++;
+-			}
+-		}
+-	}
+-	dev_info(&clkdev->pdev->dev, "vco, m, n, div, %d, %d, %d, %d\r\n",
+-		refclk * best_m / best_n / 1000, best_m, best_n, best_d);
+-
+-	writel((PLL_DIV << 8) + ((best_n - 1) & 0xff), base);
+-	writel((PLL_MUL << 8) + ((best_m - 1) & 0xff), base);
+-	writel((PLL_DUTY << 8) + (((best_d + 1) / 2) & 0xff), base);
+-	writel((PLL_OUT_DIV << 8) + ((best_d - 1) & 0xff), base);
+-
+-	return 0;
++// PLL configuration structure
++typedef struct {
++    unsigned long clk_in_hz;        // Input clock frequency (Hz)
++    unsigned long clk_out_hz;       // Output clock frequency (Hz)
++    
++    // Calculated PLL parameters
++    int n_div;                      // N divider value
++    int m_div_int;                  // M divider integer part
++    int m_div_frac;                 // M divider fractional part (0-4095)
++    int c_div;                      // C divider value
++    unsigned long vco_freq_hz;      // VCO frequency (Hz)
++    unsigned long actual_clk_out_hz;// Actual output frequency (Hz)
++    int error_ppm;                  // Error in parts per million
++    int duty_ratio_percent;         // Duty ratio as percentage
++} pll_config_t;
++
++//******************************************************************************
++// Function name : calculate_pll_params_simplified
++// Function      : Calculate PLL parameters using simplified fractional approach
++//                 VCO and M are scaled by 4096 to handle fractional calculations
++//******************************************************************************
++static int calculate_pll_params_simplified(pll_config_t *config) {
++    int n, c;
++    int best_n = 0, best_c = 0, best_m_scaled = 0;
++    int best_error = INT_MAX;
++    
++    if (config == NULL) {
++        return -1;
++    }
++
++    printk("Simplified PLL calculation: input=%lu Hz, target=%lu Hz\n", 
++           config->clk_in_hz, config->clk_out_hz);
++
++    // Try all possible N and C combinations
++    for (n = PLL_N_MIN; n <= PLL_N_MAX; n++) {
++        for (c = PLL_C_MIN; c <= PLL_C_MAX; c++) {
++            // Calculate required VCO frequency (scaled by 4096)
++            // VCO = clk_out * C * 4096
++            unsigned long long vco_scaled = (unsigned long long)config->clk_out_hz * c * FRAC_PRECISION;
++            
++            // Calculate M value (scaled by 4096)
++            // M_scaled = VCO_scaled * N / clk_in
++            unsigned long long m_scaled = (vco_scaled * n) / config->clk_in_hz;
++            
++            // Check M range: M_int should be between PLL_M_INT_MIN and PLL_M_INT_MAX
++            int m_int = (int)(m_scaled / FRAC_PRECISION);
++            int m_frac = (int)(m_scaled % FRAC_PRECISION);
++            
++            if (m_int < PLL_M_INT_MIN || m_int > PLL_M_INT_MAX) {
++                continue;
++            }
++            
++            // Calculate actual VCO frequency
++            // VCO = clk_in * (M_int + M_frac/4096) / N
++            unsigned long long actual_vco_hz = (config->clk_in_hz * m_scaled) / ((unsigned long long)n * FRAC_PRECISION);
++            
++            // Check VCO frequency range
++            if (actual_vco_hz < PLL_VCO_MIN_HZ || actual_vco_hz > PLL_VCO_MAX_HZ) {
++                continue;
++            }
++            
++            // Calculate actual output frequency
++            unsigned long long actual_out_hz = actual_vco_hz / c;
++            
++            // Calculate error in PPM
++            unsigned long long diff = (actual_out_hz > config->clk_out_hz) ? 
++                                     (actual_out_hz - config->clk_out_hz) : 
++                                     (config->clk_out_hz - actual_out_hz);
++            int error_ppm = (int)((diff * 1000000ULL) / config->clk_out_hz);
++            
++            // Quality scoring: prefer higher VCO and reasonable C divider
++            int quality_score = 0;
++            if (actual_vco_hz > PLL_VCO_PREFERRED_MIN_HZ) quality_score += 100;
++            if (c >= MIN_DUTY_CYCLES) quality_score += 50;
++            if (c % 2 == 0) quality_score += 25; // Bonus for even C divider
++            
++            // Select best solution: minimize error, then maximize quality
++            bool is_better = false;
++            if (error_ppm < best_error) {
++                is_better = true;
++            } else if (error_ppm == best_error && quality_score > 0) {
++                is_better = true;
++            }
++            
++            if (is_better) {
++                best_error = error_ppm;
++                best_n = n;
++                best_c = c;
++                best_m_scaled = (int)m_scaled;
++                
++                // Early exit for excellent solutions
++                if (error_ppm <= 10) {
++                    break;
++                }
++            }
++        }
++        
++        // Early exit for excellent solutions
++        if (best_error <= 10) {
++            break;
++        }
++    }
++
++    // Check if we found a valid solution
++    if (best_n == 0 || best_c == 0 || best_m_scaled == 0) {
++        printk("Failed to find valid PLL parameters\n");
++        return -1;
++    }
++
++    // Extract integer and fractional parts from scaled M value
++    config->n_div = best_n;
++    config->c_div = best_c;
++    config->m_div_int = best_m_scaled / FRAC_PRECISION;  // Integer part
++    config->m_div_frac = best_m_scaled % FRAC_PRECISION; // Fractional part (0-4095)
++    
++    // Calculate final results
++    unsigned long long m_total_scaled = (unsigned long long)config->m_div_int * FRAC_PRECISION + config->m_div_frac;
++    config->vco_freq_hz = (config->clk_in_hz * m_total_scaled) / ((unsigned long long)config->n_div * FRAC_PRECISION);
++    config->actual_clk_out_hz = config->vco_freq_hz / config->c_div;
++    config->error_ppm = best_error;
++    config->duty_ratio_percent = (config->c_div % 2 == 0) ? 50 : ((config->c_div + 1) * 50) / config->c_div;
++
++    printk("PLL parameters calculated successfully:\n");
++    return 0;
+ }
+ 
+-static int dynclk_probe(struct platform_device *pdev)
+-{
+-	struct dynclk_dev *clkdev;
+-	int ret;
++//******************************************************************************
++// Function name : dynclk_set
++// Function      : Configure PLL with simplified calculation method
++//******************************************************************************
++static int dynclk_set(struct dynclk_dev *clkdev) {
++    pll_config_t pll_config;
++    void __iomem *base = clkdev->base;
++    unsigned int best_duty;
++    unsigned int frac_low, frac_high;
++    
++    memset(&pll_config, 0, sizeof(pll_config));
++    
++    // Configure input and output frequencies
++    pll_config.clk_in_hz = clkdev->refclk;
++    pll_config.clk_out_hz = clkdev->expclk;
++    
++    // Calculate PLL parameters with simplified method
++    if (calculate_pll_params_simplified(&pll_config) != 0) {
++        dev_err(&clkdev->pdev->dev, "Unable to find suitable PLL configuration\n");
++        return -EINVAL;
++    }
++    
++    dev_info(&clkdev->pdev->dev, "PLL config: VCO=%lu Hz, N=%d, M=%d.%04d, C=%d\n",
++        pll_config.vco_freq_hz, pll_config.n_div, pll_config.m_div_int, 
++        (pll_config.m_div_frac * 10000) / FRAC_PRECISION, pll_config.c_div);
++    
++    dev_info(&clkdev->pdev->dev, "Output: expected=%u Hz, actual=%lu Hz, error=%d ppm, duty=%d%%\n",
++        clkdev->expclk, pll_config.actual_clk_out_hz, pll_config.error_ppm,
++        pll_config.duty_ratio_percent);
++    
++    // Disable output before configuration
++    writel(0x0, base + PLL_OUTPUT_CTRL_ADDR);
++    
++    // Write PLL registers in optimal order
++    pll_write_reg(base, PLL_N_ADDR, (pll_config.n_div - 1) & 0xff);
++    
++    // Write M integer part with enable bit (bit 7)
++    pll_write_reg(base, PLL_M_ADDR, ((pll_config.m_div_int - 1) | 0x80) & 0xff);
++    
++    // Write M fractional part
++    frac_low = pll_config.m_div_frac & 0xFF;
++    frac_high = (pll_config.m_div_frac >> 8) & 0x0F;
++    pll_write_reg(base, PLL_M_FRAC_LOW_ADDR, frac_low);
++    pll_write_reg(base, PLL_M_FRAC_HIGH_ADDR, frac_high);
++    
++    // Write C divider and optimized duty cycle
++    pll_write_reg(base, PLL_C0_DIV_ADDR, (pll_config.c_div - 1) & 0xff);
++    
++    // Calculate optimal duty cycle value
++    if (pll_config.c_div % 2 == 0) {
++        best_duty = pll_config.c_div / 2;  // Perfect 50% for even dividers
++    } else {
++        best_duty = (pll_config.c_div + 1) / 2;  // Close to 50% for odd dividers
++    }
++    pll_write_reg(base, PLL_C0_DUTY_ADDR, (best_duty) & 0xff);
++    
++    // Small delay to allow PLL to stabilize
++    for (int i = 0; i < 100; i++) {
++        udelay(10);
++        // Check lock status
++        if (readl(base + PLL_LOCK_STATUS_ADDR) & 0x1) {
++            break;
++        }
++    }
++    // Enable single channel output
++    writel(0x1, base + PLL_OUTPUT_CTRL_ADDR);
++    
++    dev_info(&clkdev->pdev->dev, "PLL configured successfully\n");
++    
++    return 0;
++}
+ 
+-	clkdev = kzalloc(sizeof(*clkdev), GFP_KERNEL);
+-	if (!clkdev)
+-		return -ENOMEM;
++static int dynclk_probe(struct platform_device *pdev) {
++    struct dynclk_dev *clkdev;
++    int ret = 0;
+ 
+-	clkdev->pdev = pdev;
+-	clkdev->base = devm_platform_ioremap_resource(pdev, 0);
+-	if (!clkdev->base) {
+-		dev_err(&pdev->dev, "Get base address error");
+-		goto out;
+-	}
++    clkdev = kzalloc(sizeof(*clkdev), GFP_KERNEL);
++    if (!clkdev)
++        return -ENOMEM;
+ 
+-	ret = of_property_read_u32(pdev->dev.of_node, "refclk", &clkdev->refclk);
+-	if (ret != 0) {
+-		dev_err(&pdev->dev, "Get dt refclk error");
+-		goto out;
+-	}
++    clkdev->pdev = pdev;
++    clkdev->base = devm_platform_ioremap_resource(pdev, 0);
++    if (IS_ERR(clkdev->base)) {
++        dev_err(&pdev->dev, "Failed to get base address\n");
++        ret = PTR_ERR(clkdev->base);
++        goto out;
++    }
+ 
+-	ret = of_property_read_u32(pdev->dev.of_node, "expclk", &clkdev->expclk);
+-	if (ret != 0) {
+-		dev_err(&pdev->dev, "Get dt expclk error");
+-		goto out;
+-	}
++    ret = of_property_read_u32(pdev->dev.of_node, "refclk", &clkdev->refclk);
++    if (ret != 0) {
++        dev_err(&pdev->dev, "Failed to read refclk property\n");
++        goto out;
++    }
+ 
+-	dynclk_set(clkdev);
++    ret = of_property_read_u32(pdev->dev.of_node, "expclk", &clkdev->expclk);
++    if (ret != 0) {
++        dev_err(&pdev->dev, "Failed to read expclk property\n");
++        goto out;
++    }
++
++    dev_info(&pdev->dev, "Dynamic clock driver: input=%u Hz, output=%u Hz\n",
++             clkdev->refclk, clkdev->expclk);
++
++    ret = dynclk_set(clkdev);
+ 
+ out:
+-	kfree(clkdev);
+-	return 0;
++    kfree(clkdev);
++    return ret;
+ }
+ 
+-static int dynclk_remove(struct platform_device *pdev)
+-{
+-	return 0;
++static int dynclk_remove(struct platform_device *pdev) {
++    return 0;
+ }
+ 
+-static void dynclk_shutdown(struct platform_device *pdev)
+-{
+-
++static void dynclk_shutdown(struct platform_device *pdev) {
++    // PLL shutdown logic
+ }
+ 
+ static const struct of_device_id dynclk_of_match_table[] = {
+-	{ .compatible = "anlogic,dynclk", },
+-	{ /* end of table */ },
++    { .compatible = "anlogic,dynclk", },
++    { /* end of table */ },
+ };
+ 
+ static struct platform_driver anlogic_dynclk_driver = {
+-	.probe = dynclk_probe,
+-	.remove = dynclk_remove,
+-	.shutdown = dynclk_shutdown,
+-	.driver = {
+-		.name = "anlogic-dynclk",
+-		.of_match_table = dynclk_of_match_table,
+-	},
++    .probe = dynclk_probe,
++    .remove = dynclk_remove,
++    .shutdown = dynclk_shutdown,
++    .driver = {
++        .name = "anlogic-dynclk",
++        .of_match_table = dynclk_of_match_table,
++    },
+ };
+ 
+ module_platform_driver(anlogic_dynclk_driver);
+ 
+-MODULE_DESCRIPTION("Anlogic dynamic clk driver");
++MODULE_DESCRIPTION("Anlogic dynamic clock driver - Simplified Fractional Mode");
+ MODULE_AUTHOR("Guanghao.zhang <guanghao.zhang@anlogic.com>");
+ MODULE_LICENSE("GPL");
+diff --git a/drivers/video/fbdev/anlogic-vdmafb.c b/drivers/video/fbdev/anlogic-vdmafb.c
+index 5e94dd743813..97a35d841b09 100644
+--- a/drivers/video/fbdev/anlogic-vdmafb.c
++++ b/drivers/video/fbdev/anlogic-vdmafb.c
+@@ -15,12 +15,28 @@
+ #include <linux/delay.h>
+ #include <video/of_videomode.h>
+ #include <video/of_display_timing.h>
++#include <linux/gpio/consumer.h>
++#include <linux/i2c.h>
++#include <linux/interrupt.h>
++#include <linux/mutex.h>
++#include <linux/workqueue.h>
++#include "edid.h"
+ 
+ struct vdmafb_dev {
+ 	struct fb_info *info;
+ 	struct platform_device *pdev;
+ 	struct dma_chan *vdma;
+ 	void __iomem *vtc_base;
++
++	struct i2c_adapter *ddc;
++	struct gpio_desc *hpd;
++	int hpd_irq;
++	struct delayed_work hpd_work;
++	struct mutex edid_lock;	/* protects the fields below */
++	bool connected;
++	int edid_len;
++	u8 edid[2 * EDID_LENGTH];
++	char monitor[14];
+ };
+ 
+ static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
+@@ -58,7 +74,6 @@ static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
+ 	tx_desc = dmaengine_prep_interleaved_dma(fbdev->vdma, xt, DMA_PREP_INTERRUPT);
+ 	if (!tx_desc) {
+ 		dev_err(dev, "Failed to prepare DMA descriptor");
+-		kfree(xt);
+ 		dma_release_channel(fbdev->vdma);
+ 		return -1;
+ 	}
+@@ -69,7 +84,6 @@ static int vdmafb_vdma_init(struct vdmafb_dev *fbdev)
+ 
+ 	dmaengine_submit(tx_desc);
+ 	dma_async_issue_pending(fbdev->vdma);
+-	kfree(xt);
+ 
+ 	return 0;
+ }
+@@ -206,6 +220,266 @@ static int vdmafb_fbinfo_init(struct vdmafb_dev *fbdev, struct videomode *vmode)
+ 	return 0;
+ }
+ 
++/* DDC / HPD: the sink's EDID is on an I2C bus, hotplug detect is a GPIO. */
++#define HPD_SETTLE_MS	150
++#define EDID_MAX	(2 * EDID_LENGTH)
++
++static bool vdmafb_edid_block_ok(const u8 *b)
++{
++	u8 sum = 0;
++	int i;
++
++	for (i = 0; i < EDID_LENGTH; i++)
++		sum += b[i];
++	return sum == 0;
++}
++
++static int vdmafb_ddc_read(struct i2c_adapter *ddc, u8 offset, u8 *buf)
++{
++	struct i2c_msg msgs[] = {
++		{ .addr = 0x50, .len = 1, .buf = &offset },
++		{ .addr = 0x50, .flags = I2C_M_RD, .len = EDID_LENGTH, .buf = buf },
++	};
++	int try, ret = -EIO;
++
++	for (try = 0; try < 3; try++) {
++		ret = i2c_transfer(ddc, msgs, ARRAY_SIZE(msgs));
++		if (ret == ARRAY_SIZE(msgs) && vdmafb_edid_block_ok(buf))
++			return 0;
++		msleep(20);
++	}
++	return ret < 0 ? ret : -EIO;
++}
++
++/* ponytail: base block + 1 extension; more needs the 0x30 segment pointer */
++static int vdmafb_read_edid(struct i2c_adapter *ddc, u8 *edid)
++{
++	static const u8 magic[8] = { 0, 255, 255, 255, 255, 255, 255, 0 };
++	int ret = vdmafb_ddc_read(ddc, 0, edid);
++
++	if (ret)
++		return ret;
++	if (memcmp(edid, magic, sizeof(magic)))
++		return -EINVAL;
++	if (!edid[126])
++		return EDID_LENGTH;
++	if (vdmafb_ddc_read(ddc, EDID_LENGTH, edid + EDID_LENGTH))
++		return EDID_LENGTH;
++	return EDID_MAX;
++}
++
++/* Walk the CTA-861 data blocks: HDMI sink? accepts this VIC? */
++static void vdmafb_parse_cta(const u8 *cta, int vic, bool *hdmi, bool *has_vic)
++{
++	int i, j, len, end = cta[2];
++
++	if (cta[0] != 0x02 || cta[1] < 3 || end > EDID_LENGTH - 1)
++		return;
++	for (i = 4; i < end; i += len + 1) {
++		len = cta[i] & 0x1f;
++		if (i + len >= end)
++			return;
++		switch (cta[i] >> 5) {
++		case 2:	/* video; bit 7 marks native only for VIC 1-64 */
++			for (j = 1; j <= len; j++) {
++				u8 v = cta[i + j];
++
++				if ((v >= 129 && v <= 192 ? v & 0x7f : v) == vic)
++					*has_vic = true;
++			}
++			break;
++		case 3:	/* vendor specific, HDMI OUI 00-0C-03 */
++			if (len >= 3 && cta[i + 1] == 0x03 &&
++			    cta[i + 2] == 0x0c && cta[i + 3] == 0x00)
++				*hdmi = true;
++			break;
++		}
++	}
++}
++
++static void vdmafb_hpd_work(struct work_struct *work)
++{
++	struct vdmafb_dev *fbdev = container_of(to_delayed_work(work),
++						struct vdmafb_dev, hpd_work);
++	struct device *dev = &fbdev->pdev->dev;
++	struct fb_info *info = fbdev->info;
++	struct fb_monspecs specs = {};
++	char *envp[] = { "HOTPLUG=1", NULL };
++	bool hdmi = false, mode_ok = false;
++	bool connected = true;
++	int i, len = 0;
++	u8 *edid;
++
++	edid = kzalloc(EDID_MAX, GFP_KERNEL);
++	if (!edid)
++		return;
++
++	if (fbdev->hpd)
++		connected = gpiod_get_value_cansleep(fbdev->hpd) > 0;
++	if (connected)
++		len = vdmafb_read_edid(fbdev->ddc, edid);
++	if (!fbdev->hpd)
++		connected = len > 0;
++
++	if (len > 0) {
++		fb_edid_to_monspecs(edid, &specs);
++		if (len == EDID_MAX)
++			/* 720p60, the only mode the PL generates */
++			vdmafb_parse_cta(edid + EDID_LENGTH, 4, &hdmi, &mode_ok);
++		for (i = 0; i < specs.modedb_len; i++)
++			if (specs.modedb[i].xres == info->var.xres &&
++			    specs.modedb[i].yres == info->var.yres &&
++			    abs((int)specs.modedb[i].refresh - 60) <= 1)
++				mode_ok = true;
++		dev_info(dev, "%s %s connected, %s, %dx%d@60 %s\n",
++			 specs.manufacturer, specs.monitor, hdmi ? "HDMI" : "DVI",
++			 info->var.xres, info->var.yres,
++			 mode_ok ? "supported" : "NOT listed in EDID");
++		if (!hdmi)
++			dev_warn(dev, "sink is not HDMI, but HDMI packets are always sent\n");
++	} else if (connected) {
++		dev_warn(dev, "display connected, EDID read failed (%d)\n", len);
++	} else {
++		dev_info(dev, "display disconnected\n");
++	}
++
++	mutex_lock(&fbdev->edid_lock);
++	fbdev->connected = connected;
++	fbdev->edid_len = max(len, 0);
++	memcpy(fbdev->edid, edid, EDID_MAX);
++	strscpy(fbdev->monitor, len > 0 ? (char *)specs.monitor : "",
++		sizeof(fbdev->monitor));
++	mutex_unlock(&fbdev->edid_lock);
++
++	fb_destroy_modedb(specs.modedb);
++	kfree(edid);
++
++	sysfs_notify(&dev->kobj, NULL, "status");
++	kobject_uevent_env(&dev->kobj, KOBJ_CHANGE, envp);
++}
++
++static irqreturn_t vdmafb_hpd_irq(int irq, void *data)
++{
++	struct vdmafb_dev *fbdev = data;
++
++	/* restart the timer on every edge, so contact bounce is one event */
++	mod_delayed_work(system_wq, &fbdev->hpd_work,
++			 msecs_to_jiffies(HPD_SETTLE_MS));
++	return IRQ_HANDLED;
++}
++
++static ssize_t status_show(struct device *dev, struct device_attribute *attr,
++	char *buf)
++{
++	struct vdmafb_dev *fbdev = dev_get_drvdata(dev);
++
++	return sysfs_emit(buf, "%s\n", !fbdev->ddc ? "unknown" :
++			  fbdev->connected ? "connected" : "disconnected");
++}
++static DEVICE_ATTR_RO(status);
++
++static ssize_t monitor_show(struct device *dev, struct device_attribute *attr,
++	char *buf)
++{
++	struct vdmafb_dev *fbdev = dev_get_drvdata(dev);
++	ssize_t ret;
++
++	mutex_lock(&fbdev->edid_lock);
++	ret = sysfs_emit(buf, "%s\n", fbdev->monitor);
++	mutex_unlock(&fbdev->edid_lock);
++	return ret;
++}
++static DEVICE_ATTR_RO(monitor);
++
++static ssize_t edid_read(struct file *filp, struct kobject *kobj,
++	struct bin_attribute *attr, char *buf, loff_t off, size_t count)
++{
++	struct vdmafb_dev *fbdev = dev_get_drvdata(kobj_to_dev(kobj));
++	ssize_t ret;
++
++	mutex_lock(&fbdev->edid_lock);
++	ret = memory_read_from_buffer(buf, count, &off, fbdev->edid,
++				      fbdev->edid_len);
++	mutex_unlock(&fbdev->edid_lock);
++	return ret;
++}
++static BIN_ATTR_RO(edid, 0);
++
++static struct attribute *vdmafb_attrs[] = {
++	&dev_attr_status.attr,
++	&dev_attr_monitor.attr,
++	NULL
++};
++
++static struct bin_attribute *vdmafb_bin_attrs[] = {
++	&bin_attr_edid,
++	NULL
++};
++
++static const struct attribute_group vdmafb_group = {
++	.attrs = vdmafb_attrs,
++	.bin_attrs = vdmafb_bin_attrs,
++};
++__ATTRIBUTE_GROUPS(vdmafb);
++
++static void vdmafb_put_ddc(void *ddc)
++{
++	i2c_put_adapter(ddc);
++}
++
++/* Both properties are optional; without ddc-i2c-bus nothing changes. */
++static int vdmafb_ddc_init(struct vdmafb_dev *fbdev)
++{
++	struct device *dev = &fbdev->pdev->dev;
++	struct device_node *np;
++
++	mutex_init(&fbdev->edid_lock);
++	INIT_DELAYED_WORK(&fbdev->hpd_work, vdmafb_hpd_work);
++
++	np = of_parse_phandle(dev->of_node, "ddc-i2c-bus", 0);
++	if (!np)
++		return 0;
++	fbdev->ddc = of_get_i2c_adapter_by_node(np);
++	of_node_put(np);
++	if (!fbdev->ddc)
++		return -EPROBE_DEFER;
++
++	fbdev->hpd = devm_gpiod_get_optional(dev, "hpd", GPIOD_IN);
++	if (IS_ERR(fbdev->hpd)) {
++		i2c_put_adapter(fbdev->ddc);
++		return PTR_ERR(fbdev->hpd);
++	}
++	return devm_add_action_or_reset(dev, vdmafb_put_ddc, fbdev->ddc);
++}
++
++static void vdmafb_ddc_start(struct vdmafb_dev *fbdev)
++{
++	struct device *dev = &fbdev->pdev->dev;
++	int ret;
++
++	if (!fbdev->ddc)
++		return;
++	if (fbdev->hpd) {
++		fbdev->hpd_irq = gpiod_to_irq(fbdev->hpd);
++		ret = fbdev->hpd_irq < 0 ? fbdev->hpd_irq :
++			request_irq(fbdev->hpd_irq, vdmafb_hpd_irq,
++				    IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING,
++				    "hdmi-hpd", fbdev);
++		if (ret) {
++			dev_warn(dev, "no hotplug interrupt (%d)\n", ret);
++			fbdev->hpd_irq = 0;
++		}
++	}
++	schedule_delayed_work(&fbdev->hpd_work, 0);
++}
++
++static void vdmafb_ddc_stop(struct vdmafb_dev *fbdev)
++{
++	if (fbdev->hpd_irq > 0)
++		free_irq(fbdev->hpd_irq, fbdev);
++	cancel_delayed_work_sync(&fbdev->hpd_work);
++}
++
+ static int vdmafb_probe(struct platform_device *pdev)
+ {
+ 	struct vdmafb_dev *fbdev;
+@@ -225,6 +499,12 @@ static int vdmafb_probe(struct platform_device *pdev)
+ 	fbdev->info = info;
+ 	fbdev->pdev = pdev;
+ 
++	ret = vdmafb_ddc_init(fbdev);
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "DDC/HPD setup failed\n");
++		goto out1;
++	}
++
+ 	fbdev->vtc_base = devm_platform_ioremap_resource(pdev, 0);
+ 	if (!fbdev->vtc_base) {
+ 		dev_err(&pdev->dev, "!fbdev->vtc_base");
+@@ -269,6 +549,7 @@ static int vdmafb_probe(struct platform_device *pdev)
+ 	}
+ 
+ 	platform_set_drvdata(pdev, fbdev);
++	vdmafb_ddc_start(fbdev);
+ 	return 0;
+ 
+ out4:
+@@ -291,6 +572,7 @@ static int vdmafb_remove(struct platform_device *pdev)
+ 	struct vdmafb_dev *fbdev = platform_get_drvdata(pdev);
+ 	struct fb_info *info = fbdev->info;
+ 
++	vdmafb_ddc_stop(fbdev);
+ 	unregister_framebuffer(info);
+ 	dmaengine_terminate_all(fbdev->vdma);
+ 	dma_release_channel(fbdev->vdma);
+@@ -318,6 +600,7 @@ static struct platform_driver anlogic_vdmafb_driver = {
+ 	.driver = {
+ 		.name = "anlogic-vdma-fb",
+ 		.of_match_table = vdmafb_of_match_table,
++		.dev_groups = vdmafb_groups,
+ 	},
+ };
+ 
+@@ -326,3 +609,4 @@ module_platform_driver(anlogic_vdmafb_driver);
+ MODULE_DESCRIPTION("Anlogic framebuffer driver");
+ MODULE_AUTHOR("Guanghao.zhang <guanghao.zhang@anlogic.com>");
+ MODULE_LICENSE("GPL");
++
+diff --git a/kernel/printk/printk.c b/kernel/printk/printk.c
+index 1f9e81137186..5f350776dc0c 100644
+--- a/kernel/printk/printk.c
++++ b/kernel/printk/printk.c
+@@ -3733,7 +3733,7 @@ void register_console(struct console *newcon)
+ 		write_console_seq(newcon, prb_next_seq(prb), false);
+ 	}
+ 
+-#ifdef CONFIG_ANLOGIC_SOC
++#if 0 /* fixed: avoid kthread_run before kthreadd when console=tty0/tty1 */
+ 	if (!(newcon->flags & CON_BOOT)) {
+ 		if (!realcon_enabled && !printk_kthreads_available)
+ 			printk_kthreads_available = true;
+@@ -3919,7 +3919,7 @@ static int __init printk_late_init(void)
+ }
+ late_initcall(printk_late_init);
+ 
+-#ifndef CONFIG_ANLOGIC_SOC
++#if 1 /* fixed: start printk kthreads via early_initcall after kthreadd */
+ static int __init printk_activate_kthreads(void)
+ {
+ 	struct console *con;

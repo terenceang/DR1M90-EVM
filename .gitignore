@@ -6,13 +6,13 @@ license_for_website/
 *.lic
 
 # Anlogic Tang Dynasty build runs, caches, and logs
-fpga_work/HZ_DR1_B2B/HZ_DR1_B2B_Runs/
-fpga_work/HZ_DR1_B2B/log/
-fpga_work/HZ_DR1_B2B/design_0/.ipName.customize/
-fpga_work/HZ_DR1_B2B/.design.recent
-fpga_work/HZ_DR1_B2B/.recent_user_depot.ini
-fpga_work/HZ_DR1_B2B/11.txt
-fpga_work/HZ_DR1_B2B/22.txt
+hw/HZ_DR1_B2B_Runs/
+hw/log/
+hw/design_0/.ipName.customize/
+hw/.design.recent
+hw/.recent_user_depot.ini
+hw/11.txt
+hw/22.txt
 
 # Logs and temporary files
 *.log
@@ -22,3 +22,7 @@ fpga_work/HZ_DR1_B2B/22.txt
 *.bak
 .DS_Store
 Thumbs.db
+sw/linux/apps/webconsole/webconsole
+
+# Build output
+/build/

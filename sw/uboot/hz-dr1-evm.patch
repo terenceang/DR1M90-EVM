@@ -1,0 +1,94 @@
+diff --git a/arch/arm/dts/anlogic-dr1m90-ad101-v10.dts b/arch/arm/dts/anlogic-dr1m90-ad101-v10.dts
+index ef545cf1d4..86e2750d72 100644
+--- a/arch/arm/dts/anlogic-dr1m90-ad101-v10.dts
++++ b/arch/arm/dts/anlogic-dr1m90-ad101-v10.dts
+@@ -60,7 +60,7 @@
+ 
+ &sdhci1 {
+ 	rx_clk_phase = <0>;
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &QSPI0 {
+diff --git a/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts b/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts
+index 2048f8804f..3938a766d7 100644
+--- a/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts
++++ b/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts
+@@ -12,13 +12,18 @@
+ 	compatible = "anlogic, dr1m90-fpga";
+ 
+ 	aliases {
+-		console = &uart1;
+-		serial0 = &uart1;
++		console = &uart0;
++		serial0 = &uart0;
+ 		mmc0 = &sdhci0;
+ 		mmc1 = &sdhci1;
+ 		ethernet0 = &ethernet0;
+ 		spi0 = &QSPI0;
+ 	};
++	camera_clk: camera-clk {
++    compatible = "fixed-clock";
++    #clock-cells = <0>;
++    clock-frequency = <24000000>;
++	};
+ };
+ 
+ &memory {
+@@ -26,11 +31,12 @@
+ };
+ 
+ &uart0 {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
++
+ &uart1 {
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &spi0 {
+diff --git a/arch/arm/dts/anlogic-dr1m90.dtsi b/arch/arm/dts/anlogic-dr1m90.dtsi
+index 1166310ae1..f728a660ce 100644
+--- a/arch/arm/dts/anlogic-dr1m90.dtsi
++++ b/arch/arm/dts/anlogic-dr1m90.dtsi
+@@ -239,9 +239,9 @@
+ 				/* Motorcomm YT8531 (0x4f51e91b) */
+ 				compatible = "snps,dwmac-mdio";
+ 
+-				reg = <0>;
++				reg = <7>;
+ 				cfg_ctrl_gbe = <0xf8800140>;
+-				phase-100M = <0x361>;
++				phase-100M = <0x1461>;
+ 				phase-1000M = <0x621>;
+ 			};
+ 		};
+diff --git a/configs/anlogic_dr1m90_mmc_evb_defconfig b/configs/anlogic_dr1m90_mmc_evb_defconfig
+index 92368aa016..33736630ae 100644
+--- a/configs/anlogic_dr1m90_mmc_evb_defconfig
++++ b/configs/anlogic_dr1m90_mmc_evb_defconfig
+@@ -2,6 +2,7 @@ CONFIG_ARM=y
+ CONFIG_ARCH_ANLOGIC_DR1M90=y
+ CONFIG_SYS_MALLOC_F_LEN=0x5000
+ CONFIG_COUNTER_FREQUENCY=33333333
++CONFIG_AN_WDT_SOFT_REBOOT=y
+ CONFIG_DR1M_RPROC=y
+ CONFIG_ANLOGIC_PATCH=y
+ CONFIG_BOOT_SCRIPT_OFFSET=0x800000
+diff --git a/drivers/mtd/spi/spi-nor-ids.c b/drivers/mtd/spi/spi-nor-ids.c
+index 40e15ede5a..3cdaa3dfcd 100644
+--- a/drivers/mtd/spi/spi-nor-ids.c
++++ b/drivers/mtd/spi/spi-nor-ids.c
+@@ -350,7 +350,7 @@ const struct flash_info spi_nor_ids[] = {
+ 	{ INFO("w25q16cl", 0xef4015, 0, 64 * 1024,  32, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ INFO("w25q64cv", 0xef4017, 0, 64 * 1024,  128, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ INFO("w25q128", 0xef4018, 0, 64 * 1024, 256, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+-	{ INFO("w25q256", 0xef4019, 0, 64 * 1024, 512, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
++	{ INFO("w25q256", 0xef4019, 0, 64 * 1024, 512, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ | SPI_NOR_4B_OPCODES) },
+ 	{ INFO("w25m512jw", 0xef6119, 0, 64 * 1024, 1024, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ INFO("w25m512jv", 0xef7119, 0, 64 * 1024, 1024, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ #endif
