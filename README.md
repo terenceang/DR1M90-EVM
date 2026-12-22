@@ -126,6 +126,9 @@ Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
    the last login and the system state. On the HDMI screen it also removes the boot splash
    and gives its lines back to the console.
 
+7. The vendor's `/etc/network/interfaces` gives `eth0` a fixed address, 192.168.1.194, on top
+   of the one from DHCP. Delete its `eth0` lines to use DHCP only.
+
 ## Boot splash
 
 Linux shows `sw/linux/splash.ppm` at the top of the HDMI screen while it boots. To use your
