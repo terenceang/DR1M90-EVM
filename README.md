@@ -56,6 +56,11 @@ partition table, data partition and removable media. The vendor root filesystem 
 
 ## Start a new project
 
+**External projects must treat this base repository as read-only.** Create a
+separate repository for each project and use its own Git remote. Keep edits and
+build outputs in that project, including when using links or scripts. Make
+shared updates directly in the DR1M90-EVM repository.
+
 | Path | What belongs here |
 |---|---|
 | `hw/` | Tang Dynasty project, block design, constraints, IP, RTL, simulation and JTAG script |

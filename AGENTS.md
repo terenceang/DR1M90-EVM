@@ -1,6 +1,13 @@
 # HZ-DR1-EVM project base
 
 This repository is the shared starting point for projects on the 1 GiB DR1M90-EVM.
+
+**Treat the DR1M90-EVM base as read-only when working on another project.**
+Do not edit the base checkout through a link or script, write build outputs
+there, or push to the base remote from another project. Keep changes in the
+derived project's own repository. Make shared updates directly in the base
+repository only when explicitly requested.
+
 Keep the reusable board support independent of application branding, a particular
 checkout, private credentials, and removable media. Put application code in
 `sw/apps/` and FPGA logic in `hw/rtl/`. Follow the existing TD project hierarchy.
