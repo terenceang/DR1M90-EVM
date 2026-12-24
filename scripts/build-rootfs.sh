@@ -20,8 +20,9 @@ echo '858c945fd98894e68c0ee92ed70fe3f083eff32776da25c42605394993ac0a07  br.tar.x
 test -d "buildroot-$ver" || tar xf br.tar.xz
 cd "buildroot-$ver"
 mkdir -p board/hz-dr1-evm
-install -m755 "$src/board"/{post-build.sh,check-fat,S25bootfs,S39evmphase,S40network} \
+install -m755 "$src/board"/{post-build.sh,ps-led,S20psled,S21psshutdown,check-fat,S25bootfs,S39evmphase,S40network} \
     "$repo/sw/rootfs/S45ntpd" board/hz-dr1-evm/
+install -m644 "$repo/sw/apps/ps-shutdown.c" board/hz-dr1-evm/
 install -m644 "$repo/sw/rootfs/login.sh" board/hz-dr1-evm/
 # Replacing this fragment needlessly invalidates BusyBox on every rebuild.
 if ! cmp -s "$src/configs/busybox.fragment" board/hz-dr1-evm/busybox.fragment; then

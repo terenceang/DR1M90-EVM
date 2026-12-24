@@ -56,6 +56,9 @@ binaries, both configs, decoded Linux device tree, logs, host tools and checksum
 U-Boot, checks the Linux image header and data CRCs, and inspects the board drivers
 and active PHY. A passing host check still requires a RAM boot on the target.
 
+`tests/test-rootfs.sh` also runs a host simulation of the PS_KEY0 hold timer.
+It feeds synthetic Linux input events through a pipe and never invokes halt.
+
 ## Source changes
 
 * `sw/fsbl/build.sh` clones `49f82c5fa83ab4a3c9180495b77e9ef8c20e5b3e`.

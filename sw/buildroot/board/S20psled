@@ -1,0 +1,9 @@
+#!/bin/sh
+case "$1" in
+    start|restart|reload) exec /usr/bin/ps-led defaults ;;
+    stop)
+        /usr/bin/ps-led 0 off || exit 1
+        exec /usr/bin/ps-led 1 off
+        ;;
+    *) echo "Usage: $0 {start|stop|restart|reload}" >&2; exit 2 ;;
+esac

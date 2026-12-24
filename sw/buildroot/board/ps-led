@@ -1,0 +1,44 @@
+#!/bin/sh
+# The board numbers PS_LED0 and PS_LED1 from zero, Linux from one.
+set -eu
+
+usage() {
+    echo "Usage: ps-led [status|defaults] | ps-led {0|1} {status|on|off|heartbeat|emmc}" >&2
+    exit 2
+}
+
+led() {
+    case "$1" in
+        0) dir=/sys/class/leds/led1 ;;
+        1) dir=/sys/class/leds/led2 ;;
+        *) usage ;;
+    esac
+    case "$2" in
+        status)
+            trigger=$(sed -n 's/.*\[\([^]]*\)\].*/\1/p' "$dir/trigger")
+            read -r value < "$dir/brightness"
+            echo "PS_LED$1 trigger=$trigger brightness=$value"
+            ;;
+        on|off)
+            value=0
+            if [ "$2" = on ]; then read -r value < "$dir/max_brightness"; fi
+            echo none > "$dir/trigger"
+            echo "$value" > "$dir/brightness"
+            ;;
+        heartbeat) echo heartbeat > "$dir/trigger" ;;
+        emmc) echo mmc1 > "$dir/trigger" ;;
+        *) usage ;;
+    esac
+}
+
+case "$#" in
+    0) set -- status ;;
+    1) ;;
+    2) led "$1" "$2"; exit 0 ;;
+    *) usage ;;
+esac
+case "$1" in
+    status) led 0 status; led 1 status ;;
+    defaults) led 0 heartbeat; led 1 emmc ;;
+    *) usage ;;
+esac

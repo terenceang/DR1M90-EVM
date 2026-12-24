@@ -12,16 +12,25 @@ test -f "$image" && test ! -L "$image" || exit 1
 test "$(stat -c %s "$image")" = 2147483648
 e2fsck -fn "$image"
 files=$(gzip -dc rootfs.cpio.gz | cpio -it --quiet)
-for f in init linuxrc etc/profile.d/login.sh etc/init.d/{S25bootfs,S40network,S45ntpd,S50sshd} sbin/fsck.fat; do
+for f in init linuxrc etc/profile.d/login.sh etc/init.d/{S20psled,S21psshutdown,S25bootfs,S40network,S45ntpd,S50sshd} \
+    usr/bin/ps-led usr/sbin/ps-shutdown sbin/halt sbin/fsck.fat; do
     grep -Fxq "$f" <<<"$files" || { echo "Missing $f in RAM image"; exit 1; }
 done
-for f in etc/inittab etc/init.d/S40network etc/init.d/S45ntpd etc/profile.d/login.sh; do
+for f in etc/inittab etc/init.d/{S20psled,S21psshutdown,S40network,S45ntpd} etc/profile.d/login.sh usr/bin/ps-led usr/sbin/ps-shutdown; do
     debugfs -R "cat /$f" "$image" 2>/dev/null | cmp - "$br/output/target/$f"
 done
+test -x "$br/output/target/usr/bin/ps-led"
+test -x "$br/output/target/etc/init.d/S20psled"
+test -x "$br/output/target/usr/sbin/ps-shutdown"
+test -x "$br/output/target/etc/init.d/S21psshutdown"
 grep -q '^tty1::' "$br/output/target/etc/inittab"
 grep -q '^ttyS0::' "$br/output/target/etc/inittab"
 if [ -n "${EVM_EMMC_CID:-}" ]; then
     test "$(cat "$br/output/target/etc/evm-emmc.cid")" = "${EVM_EMMC_CID,,}"
     test -x "$br/output/target/etc/init.d/S39evmphase"
 fi
-echo "Buildroot image checks passed"
+button_test=$(mktemp)
+trap 'rm -f "$button_test"' EXIT
+cc -O2 -Wall -Wextra -Werror "$repo/tests/test-ps-shutdown.c" -o "$button_test"
+"$button_test"
+echo "Buildroot image and shutdown button checks passed"

@@ -84,6 +84,35 @@ folder. The reference is read-only by convention and stays outside Git.
 Use `hw/program.tcl` with TD's hwserver in JTAG boot mode with Linux stopped.
 Reloading active hardware beneath Linux drivers can hang the board.
 
+## PS LEDs
+
+Buildroot starts the Linux heartbeat on **PS_LED0** (MIO7, `led1`) and shows
+eMMC activity on **PS_LED1** (MIO8, `led2`). Run `ps-led` on the board to see
+the active triggers and current brightness. To control either LED as root, use
+its board number (`0` or `1`) and choose `on`, `off`, `heartbeat` or `emmc`.
+
+```sh
+ps-led 0 on
+ps-led 1 off
+ps-led defaults
+```
+
+Manual settings last until changed or rebooted. Edit the `defaults` case in
+[`ps-led`](sw/buildroot/board/ps-led) to change the startup behavior for a project.
+
+## Shutdown button
+
+Hold **PS_KEY0** (MIO12, device-tree `sw6`) for **three seconds** to shut down
+Buildroot. Releasing it early cancels the request. Wait for `System halted`
+on the serial console before switching off the board. The LEDs go dark during
+shutdown, before Linux finishes unmounting filesystems. The firmware leaves
+power connected.
+
+The [button service](sw/apps/ps-shutdown.c) listens only to the onboard GPIO
+keys. A USB keyboard's Up arrow cannot trigger shutdown. Projects that need
+PS_KEY0 for another purpose can run `/etc/init.d/S21psshutdown stop` or omit
+that init script from [the Buildroot installation](sw/buildroot/board/post-build.sh).
+
 ## USB storage
 
 The Linux base supports UAS on the high-speed DWC2 port and standard USB
