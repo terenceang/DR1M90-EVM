@@ -17,8 +17,10 @@ mkdir -p "$t/mnt/mmcblk1p1" "$t/mnt/mmcblk1p3" "$t/mnt/mmcblk0p1"
 test -x "$t/sbin/fsck.fat"
 install -m755 "$here/ps-led" "$t/usr/bin/"
 install -m755 "$here/S20psled" "$t/etc/init.d/"
-"$HOST_DIR/bin/aarch64-linux-gcc" -Os -Wall -Wextra -s "$here/ps-shutdown.c" -o "$t/usr/sbin/ps-shutdown"
-install -m755 "$here/S21psshutdown" "$t/etc/init.d/"
+# Retire the old single-button service on incremental builds.
+rm -f "$t/etc/init.d/S21psshutdown" "$t/usr/sbin/ps-shutdown"
+"$HOST_DIR/bin/aarch64-linux-gcc" -Os -Wall -Wextra -s "$here/evm-keys.c" -o "$t/sbin/evm-keys"
+install -m755 "$here/S99evm" "$t/etc/init.d/"
 install -m755 "$here/check-fat" "$t/sbin/"
 install -m755 "$here/S25bootfs" "$t/etc/init.d/"
 if [ -s "$here/emmc.cid" ]; then

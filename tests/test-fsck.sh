@@ -19,7 +19,10 @@ qemu-aarch64 -L "$tree" "$tree/sbin/e2fsck" -V
 images=$(mktemp -d "$out/test.XXXXXXXX")
 cd "$images"
 truncate -s 32M ext.img
-mke2fs -q -t ext4 -F ext.img
+mke2fs -q -t ext4 -L Data -F ext.img
+identity=$(qemu-aarch64 -L "$tree" "$tree/bin/busybox" blkid ext.img)
+grep -Fq ' LABEL="Data"' <<<"$identity"
+grep -Fq ' TYPE="ext4"' <<<"$identity"
 tune2fs -c 1 -C 2 ext.img
 qemu-aarch64 -L "$tree" "$tree/sbin/e2fsck" -p ext.img
 qemu-aarch64 -L "$tree" "$tree/sbin/e2fsck" -p ext.img

@@ -12,16 +12,13 @@ bash tests/test-rootfs.sh
 build/sw/tools/mkimage -A arm64 -O linux -T ramdisk -C gzip -n "HZ-DR1-EVM Buildroot" \
     -d build/rootfs/rootfs.cpio.gz build/rootfs/rootfs.uimg
 files=(sw/BOOT.bin sw/kernel.bin sw/dtb.bin rootfs/rootfs.ext2.gz rootfs/rootfs.cpio.gz rootfs/rootfs.uimg)
-if [ -n "${EVM_EMMC_CID:-}" ]; then
-    bash scripts/build-fsck.sh
-    files+=(fsck/check.uimg)
-fi
+bash scripts/build-fsck.sh
+files+=(fsck/check.uimg)
 bash tests/test-ps.sh
 (cd build/rootfs && sha256sum -c SHA256SUMS)
 mkdir -p build/system
 cd build
 for file in "${files[@]}"; do cp "$file" system/; done
-if [ -z "${EVM_EMMC_CID:-}" ]; then rm -f system/check.uimg; fi
 sha256sum "${files[@]}" | sed -E 's|  [^/]+/|  |' >system/SHA256SUMS
 cd system
 sha256sum -c SHA256SUMS

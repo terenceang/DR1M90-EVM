@@ -57,6 +57,8 @@ grep -qx CONFIG_ENV_SIZE=0x20000 out/.config
 test -s out/u-boot.bin
 "${CROSS_COMPILE}nm" out/u-boot > out/symbols
 grep -q ' T psci_cpu_on_64$' out/symbols
+grep -q ' T psci_system_off$' out/symbols
+grep -q ' T psci_system_reset$' out/symbols
 grep -q ' t fpga_prog_svc$' out/symbols
 dest=${UBOOT_OUT:-$repo/build/uboot-upstream}
 mkdir -p "$dest/tools"

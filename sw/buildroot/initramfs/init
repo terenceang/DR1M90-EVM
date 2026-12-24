@@ -27,8 +27,11 @@ while [ ! -b "$root" ]; do
     sleep 0.1
     tries=$((tries+1))
 done
-[ -s /etc/emmc.cid ] && [ "$(cat /sys/class/block/mmcblk1/device/cid)" = "$(cat /etc/emmc.cid)" ] ||
+[ "$(cat /sys/class/block/mmcblk1/device/type)" = MMC ] || halt_check "expected eMMC"
+cid=$(cat /etc/emmc.cid) || halt_check "missing identity policy"
+[ -z "$cid" ] || [ "$(cat /sys/class/block/mmcblk1/device/cid)" = "$cid" ] ||
     halt_check "unrecognized eMMC"
+blkid "$root" | grep -q ' TYPE="ext4"' || halt_check "expected ext4 root"
 
 check_ext() {
     echo "fsck: checking $1 offline"
@@ -43,9 +46,16 @@ check_ext() {
 
 check_ext "$root" || halt_check "root needs manual inspection (status $?)"
 data=/dev/mmcblk1p3
-uuid=$(cat /etc/data.uuid)
-if [ -n "$uuid" ] && [ -b "$data" ] && blkid "$data" | grep -qi " UUID=\"$uuid\""; then
-    check_ext "$data" || echo "fsck: data needs manual inspection; leaving it unmounted"
+uuid=$(cat /etc/data.uuid) || halt_check "missing data policy"
+if [ -b "$data" ]; then
+    identity=$(blkid "$data")
+    match=' LABEL="Data"'
+    [ -z "$uuid" ] || match=" UUID=\"$uuid\""
+    if echo "$identity" | grep -q ' TYPE="ext4"' && echo "$identity" | grep -Fqi "$match"; then
+        check_ext "$data" || echo "fsck: data needs manual inspection; leaving it unmounted"
+    else
+        echo "fsck: unrecognized data partition, leaving it untouched"
+    fi
 fi
 
 mount -t ext4 -o ro,noatime "$root" /newroot || halt_check "root mount failed"

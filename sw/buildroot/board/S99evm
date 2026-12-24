@@ -1,0 +1,32 @@
+#!/bin/sh
+# Run after normal services. Leave RAM recovery boots free of power actions.
+daemon=/sbin/evm-keys
+pid=/run/evm-keys.pid
+
+boot_beep() (
+    [ -c /dev/beeper ] || return 0
+    [ ! -e /run/evm-beeped ] || return 0
+    exec 3>/dev/beeper || exit 1
+    trap 'printf 0 >&3' EXIT
+    trap 'exit 1' HUP INT TERM
+    printf 1 >&3 || exit 1
+    sleep 0.1
+    : >/run/evm-beeped
+)
+
+case "$1" in
+    start)
+        grep -qw 'root=/dev/mmcblk1p2' /proc/cmdline || exit 0
+        start-stop-daemon -S -q -b -m -p "$pid" -x "$daemon" || exit 1
+        boot_beep
+        ;;
+    stop)
+        start-stop-daemon -K -q -p "$pid" -x "$daemon" || :
+        rm -f "$pid"
+        if [ -c /dev/beeper ]; then printf 0 >/dev/beeper; fi
+        ;;
+    restart)
+        "$0" stop && "$0" start
+        ;;
+    *) echo "Usage: $0 {start|stop|restart}" >&2; exit 1 ;;
+esac

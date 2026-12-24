@@ -47,7 +47,7 @@ int ft_board_setup(void *fdt, struct bd_info *bd)
   phy = fdt_node_offset_by_phandle(fdt, fdt32_to_cpu(*handle));
   if (phy >= 0 && fdtdec_get_int(fdt, phy, "reg", -1) == 7 &&
       fdtdec_get_int(fdt, phy, "phase-1000M", 0) == 0x621) {
-   int ret = fdt_setprop_inplace_u32(fdt, phy, "phase-1000M", 0x51);
+   int ret = fdt_setprop_inplace_u32(fdt, phy, "phase-1000M", 0x1461);
    if (ret)
     return ret;
   }

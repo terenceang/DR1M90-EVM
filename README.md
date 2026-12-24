@@ -1,4 +1,4 @@
-# DR1M90-EVM base project
+# HZ-DR1-EVM reference platform
 
 A clean starting point for the **HZ-DR1-EVM** board (Anlogic DR1M90GEG400: two
 Cortex-A35 cores plus FPGA). It boots Linux with an HDMI framebuffer at a resolution
@@ -24,7 +24,8 @@ This base targets the **1 GiB HZ-DR1-EVM**. Run from PowerShell at the repositor
 powershell.exe -ExecutionPolicy Bypass -File scripts\build-system.ps1
 ```
 
-The first Buildroot run prompts for a root password. The command rebuilds the FPGA,
+For the standard EVM login, enter `anlogic` at the first Buildroot root password prompt.
+Use a unique password outside a trusted bench network. The command rebuilds the FPGA,
 checks timing, compiles the processor software, and verifies the files in
 `build/system/`. It leaves the board untouched.
 
@@ -47,12 +48,26 @@ the JTAG tools for deployment. The build uses the SDK's Linux bootgen.
 | `kernel.bin` and `dtb.bin` | FAT partition 1 of eMMC |
 | `rootfs.ext2.gz` | Compressed 2 GiB ext4 partition image for eMMC partition 2 |
 | `rootfs.cpio.gz` and `rootfs.uimg` | RAM root filesystem for testing |
-| `check.uimg` | Optional offline checker, built with `-EmmcCid` |
+| `check.uimg` | Required on eMMC partition 1 for checked boot |
 | `SHA256SUMS` | Checksums of the deployment files |
 
 See [boot, recovery and storage](docs/board.md) before installing images. Preserve the
 partition table, data partition and removable media. The vendor root filesystem has
 [separate setup instructions](docs/vendor-rootfs.md).
+
+### Standard factory images
+
+Download `base_evm.zip` from [GitHub Releases](https://github.com/terenceang/DR1M90-EVM/releases/latest)
+for both images, or get `BOOT.bin` and `mmc_image.bin.gz` individually.
+Decompress the eMMC image before programming. Verify the raw files against
+`SHA256SUMS`. Change the default root password before network deployment.
+
+After the system build, run `wsl.exe --exec bash scripts/build-package.sh`.
+This creates `build/base_evm.zip` and the unpacked `build/base_evm/` folder
+with `BOOT.bin`, `mmc_image.bin` and `SHA256SUMS`. The raw eMMC image replaces
+the partition table, boot volume and root filesystem. Check the
+[required layout and packaging instructions](docs/build.md#factory-package)
+before using it. Building the package never contacts the board.
 
 ## Start a new project
 
@@ -67,7 +82,7 @@ shared updates directly in the DR1M90-EVM repository.
 | `sw/boot/` and `sw/fsbl/` | Boot image packaging and first-stage loader |
 | `sw/uboot/` | Upstream board support and vendor fallback profiles |
 | `sw/linux/` | Kernel build, device tree and driver patch, boot splash |
-| `sw/buildroot/` | Board init scripts, configuration and optional early filesystem check |
+| `sw/buildroot/` | Board init scripts, configuration and early filesystem checks |
 | `sw/rootfs/` | Login and time services shared with the vendor root filesystem |
 | `sw/apps/` | ARM applications including the framebuffer example |
 | `scripts/` and `tests/` | Host build commands and verification |
@@ -105,18 +120,23 @@ ps-led defaults
 Manual settings last until changed or rebooted. Edit the `defaults` case in
 [`ps-led`](sw/buildroot/board/ps-led) to change the startup behavior for a project.
 
-## Shutdown button
+## Power controls and startup
 
-Hold **PS_KEY0** (MIO12, device-tree `sw6`) for **three seconds** to shut down
-Buildroot. Releasing it early cancels the request. Wait for `System halted`
-on the serial console before switching off the board. The LEDs go dark during
-shutdown, before Linux finishes unmounting filesystems. The firmware leaves
-power connected.
+After normal startup the onboard buzzer sounds once for 100 ms. The
+[button service](sw/apps/evm-keys.c) listens only to the onboard GPIO keys.
+It ignores short presses, repeats, simultaneous presses and keys already down
+at startup. Stop it with `/etc/init.d/S99evm stop` to reuse the keys.
 
-The [button service](sw/apps/ps-shutdown.c) listens only to the onboard GPIO
-keys. A USB keyboard's Up arrow cannot trigger shutdown. Projects that need
-PS_KEY0 for another purpose can run `/etc/init.d/S21psshutdown stop` or omit
-that init script from [the Buildroot installation](sw/buildroot/board/post-build.sh).
+| State | Control | Action |
+|---|---|---|
+| Linux | S5 / PS_KEY0 / MIO12 | Hold two seconds and release for graceful shutdown |
+| Linux | S6 / PS_KEY1 / MIO11 | Hold two seconds and release for graceful reboot |
+| Powered standby | S6 alone | Hold for two seconds to restart from QSPI |
+
+Wait for `Standby. Hold S6 for 2 seconds to restart.` on UART0 before
+disconnecting power or pressing S6. The LEDs go dark earlier. The shutdown
+path pauses the hardware watchdog. Each normal boot starts servicing it again
+every five seconds with a 60-second timeout. See [board verification](docs/board.md#power-and-controls).
 
 ## USB storage
 

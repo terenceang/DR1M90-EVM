@@ -4,6 +4,7 @@ param(
     [string] $Sdk,
     [string] $BuildrootWork,
     [ValidatePattern('^[0-9a-fA-F]{32}$')] [string] $EmmcCid,
+    [ValidatePattern('^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$')] [string] $DataUuid,
     [switch] $SkipFpga
 )
 $ErrorActionPreference = 'Stop'
@@ -14,6 +15,7 @@ try {
     if ($Sdk) { $options += "DR1_SDK=$Sdk" }
     if ($BuildrootWork) { $options += "BR_WORK=$BuildrootWork" }
     if ($EmmcCid) { $options += "EVM_EMMC_CID=$EmmcCid" }
+    if ($DataUuid) { $options += "EVM_DATA_UUID=$DataUuid" }
     & wsl.exe --exec env @options bash scripts/build-system.sh
     if ($LASTEXITCODE -ne 0) { throw 'System build failed' }
 } finally {

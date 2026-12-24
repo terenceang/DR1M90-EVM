@@ -16,7 +16,7 @@ done
 for opt in ARM64 BLK_DEV_INITRD RD_GZIP DEVTMPFS MMC_BLOCK MMC_SDHCI_OF_DWCMSHC EXT4_FS \
            VFAT_FS SERIAL_8250_CONSOLE FB_ANLOGIC FRAMEBUFFER_CONSOLE ANLOGIC_DMA \
            FPGA_MGR_DR1M90_FPGA DW_WATCHDOG STMMAC_ETH MOTORCOMM_8531_PHY \
-           INPUT_EVDEV KEYBOARD_GPIO LEDS_GPIO LEDS_TRIGGERS LEDS_TRIGGER_HEARTBEAT \
+           INPUT_EVDEV KEYBOARD_GPIO LEDS_GPIO LEDS_TRIGGERS LEDS_TRIGGER_HEARTBEAT GPIO_BEEPER ANLOGIC_SOC \
            USB_STORAGE USB_UAS USB_DWC2_HOST; do
     grep -qx "CONFIG_$opt=y" kernel.config || { echo "Missing built-in Linux $opt"; exit 1; }
 done
@@ -32,6 +32,8 @@ boot = Path("BOOT.bin").read_bytes()
 uboot = Path("u-boot.bin").read_bytes()
 assert len(boot) <= 0x500000 and uboot in boot, "wrong U-Boot payload or QSPI overflow"
 assert b"U-Boot 2026.10 (" in uboot
+assert b"Standby. Hold S6 for 2 seconds to restart." in uboot
+assert b"bootcmd=run checkboot\0" in uboot
 for var in (b"bootcmd", b"directboot", b"checkboot", b"usbboot", b"netboot", b"bootargs"):
     assert b"\0" + var + b"=" in uboot, var
 assert b"root=/dev/mmcblk1p2 rootwait rootfstype=ext4 rw init=/linuxrc" in uboot
@@ -48,6 +50,6 @@ assert '"anlogic,vdmafb"' in dts and '"anlogic,axi-vdma"' in dts
 phy = re.search(r'ethernet-phy@7\s*\{([^}]+)\}', dts)
 assert phy and 'status = "okay"' in phy[1]
 for prop in ("phase-100M", "phase-1000M"):
-    assert prop + " = <0x51>;" in phy[1]
+    assert prop + " = <0x1461>;" in phy[1]
 print(f"PS checks passed. BOOT.bin has {0x500000-len(boot)} bytes of QSPI headroom.")
 PY

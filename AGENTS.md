@@ -26,6 +26,20 @@ checkout, private credentials, and removable media. Put application code in
 * Keep generated images, build trees, backups, vendor downloads, root password
   hashes and TD licences out of Git.
 
+## Reusable board services
+
+Keep the HZ-DR1-EVM login, HDMI console, SSH/SFTP, gigabit DHCP and recovery
+paths usable without an application or a particular card. Keep credentials and
+per-unit CIDs, MAC overrides and data UUIDs out of shared source. Buildroot
+2025.02.21 installs the board services. Update both the staging script and
+post-build hook when changing the set of files.
+
+Keep the GPIO keys, watchdog and PSCI code together. Linux owns S5 shutdown
+and S6 reboot after a two-second hold and release. During power-off Linux
+pauses WDT0 and resident U-Boot firmware waits for S6. Standby must run
+entirely from secure code and data. Preserve normal reset, WDT0 startup
+(60 seconds, serviced every five), LED triggers and the single startup beep.
+
 ## Verification
 
 Use `scripts/build-system.ps1` for the complete build. Individual test commands
@@ -33,3 +47,11 @@ are in [docs/build.md](docs/build.md). Distinguish host checks and simulation
 from a successful on-board boot. The full system output is `build/system/`.
 See [the board guide](docs/board.md) for boot stages, storage and recovery.
 Building does not flash, reboot or change the attached board.
+
+Run the PS, rootfs, offline filesystem and control tests in `tests/`. On a
+board, back up first, verify the target and RAM-test U-Boot before flashing.
+Keep QSPI writes below `0x500000` and preserve the SPI environment at
+`0x520000`. Install the matching checker, kernel and DTB on eMMC p1.
+Preserve the partition layout, user data and microSD. Verify both reboot
+and powered standby beyond the watchdog timeout, then S6 restart. Record
+any untested physical behavior separately from software observations.
