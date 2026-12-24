@@ -1,0 +1,90 @@
+diff --git a/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts b/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts
+index 12ea04ae43..b25ca498fb 100644
+--- a/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts
++++ b/arch/arm/dts/anlogic-dr1m90-ad101-v20.dts
+@@ -16,7 +16,7 @@
+ };
+ 
+ &uart1 {
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &spi0 {
+@@ -40,7 +40,7 @@
+ };
+ 
+ &sdhci0 {
+-	rx_clk_phase = <6>;
++	rx_clk_phase = <0>;
+ 	status = "okay";
+ };
+ 
+@@ -86,6 +86,10 @@
+ };
+ 
+ &phy1 {
++	reg = <7>;
++	/* SDK 2026.02 takes only bits 12:6 of the old phase register. */
++	phase-100M = <0x51>;
++	phase-1000M = <0x51>;
+ 	/* Motorcomm YT8531 (0x4f51e91b) */
+ #if defined(ANLSDK_GBE0RST_ENABLE) && ANLSDK_GBE0RST_ENABLE
+ 	reset-gpios = <&ANLSDK_GBE0RST_GPIO_PORT ANLSDK_GBE0RST_GPIO_ID ANLSDK_GBE0RST_GPIO_ACTIVE_LEVEL>;
+diff --git a/configs/anlogic_dr1m90_mmc_evb_defconfig b/configs/anlogic_dr1m90_mmc_evb_defconfig
+index 1dc673b516..05d2c44934 100644
+--- a/configs/anlogic_dr1m90_mmc_evb_defconfig
++++ b/configs/anlogic_dr1m90_mmc_evb_defconfig
+@@ -2,23 +2,25 @@ CONFIG_ARM=y
+ CONFIG_ARCH_ANLOGIC_DR1M90=y
+ CONFIG_SYS_MALLOC_F_LEN=0x5000
+ CONFIG_COUNTER_FREQUENCY=33333333
++CONFIG_AN_WDT_SOFT_REBOOT=y
+ CONFIG_DR1M_RPROC=y
+ CONFIG_ANLOGIC_PATCH=y
+-CONFIG_BOOT_SCRIPT_OFFSET=0x800000
+-CONFIG_AN_BOOTARGS="console=ttyS1,115200n8 earlycon=uart,mmio32,0xf8401000 loglevel=8 ${mtdparts}"
++CONFIG_BOOT_SCRIPT_OFFSET=0x500000
++CONFIG_AN_BOOTARGS="console=ttyS0,115200n8 console=tty1 loglevel=6 ${mtdparts} root=/dev/mmcblk1p2 rootwait rootfstype=ext4 rw init=/linuxrc"
+ CONFIG_SYS_TEXT_BASE=0x0000000
+ CONFIG_ENV_SIZE=0x20000
+-CONFIG_ENV_OFFSET=0x820000
++CONFIG_ENV_OFFSET=0x520000
+ CONFIG_ENV_SECT_SIZE=0x20000
+ CONFIG_DM_GPIO=y
+ CONFIG_DEBUG_UART_BOARD_INIT=y
+-CONFIG_DEBUG_UART_BASE=0xF8401000
++CONFIG_DEBUG_UART_BASE=0xF8400000
++CONFIG_OF_STDOUT_PATH="serial0:115200n8"
+ CONFIG_DEBUG_UART_CLOCK=50000000
+ CONFIG_ARMV8_SET_SMPEN=y
+ CONFIG_ARMV8_PSCI=y
+ CONFIG_ARMV8_PSCI_NR_CPUS=2
+ CONFIG_ARMV8_PSCI_CPUS_PER_CLUSTER=2
+-CONFIG_DEFAULT_DEVICE_TREE="anlogic-dr1m90-ad101-v10"
++CONFIG_DEFAULT_DEVICE_TREE="anlogic-dr1m90-ad101-v20"
+ CONFIG_DEBUG_UART=y
+ CONFIG_DISTRO_DEFAULTS=y
+ CONFIG_FIT=y
+@@ -50,7 +52,7 @@ CONFIG_CMD_MTDPARTS=y
+ CONFIG_CMD_MTDPARTS_SPREAD=y
+ CONFIG_CMD_MTDPARTS_SHOW_NET_SIZES=y
+ CONFIG_MTDIDS_DEFAULT="nor1=alspinor"
+-CONFIG_MTDPARTS_DEFAULT="mtdparts=alspinor:8M(boot),128k(scr),128k(env),128k(dtb),8M(kernel),-(rootfs)"
++CONFIG_MTDPARTS_DEFAULT="mtdparts=alspinor:7M(boot),128k(scr),128k(env)"
+ CONFIG_CMD_UBI=y
+ CONFIG_CMD_UBI_RENAME=y
+ CONFIG_OF_CONTROL=y
+diff --git a/drivers/mtd/spi/spi-nor-ids.c b/drivers/mtd/spi/spi-nor-ids.c
+index 40e15ede5a..3cdaa3dfcd 100644
+--- a/drivers/mtd/spi/spi-nor-ids.c
++++ b/drivers/mtd/spi/spi-nor-ids.c
+@@ -350,7 +350,7 @@ const struct flash_info spi_nor_ids[] = {
+ 	{ INFO("w25q16cl", 0xef4015, 0, 64 * 1024,  32, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ INFO("w25q64cv", 0xef4017, 0, 64 * 1024,  128, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ INFO("w25q128", 0xef4018, 0, 64 * 1024, 256, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+-	{ INFO("w25q256", 0xef4019, 0, 64 * 1024, 512, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
++	{ INFO("w25q256", 0xef4019, 0, 64 * 1024, 512, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ | SPI_NOR_4B_OPCODES) },
+ 	{ INFO("w25m512jw", 0xef6119, 0, 64 * 1024, 1024, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ INFO("w25m512jv", 0xef7119, 0, 64 * 1024, 1024, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ #endif

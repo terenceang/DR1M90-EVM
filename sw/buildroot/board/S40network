@@ -1,0 +1,51 @@
+#!/bin/sh
+# BusyBox ifup waits for the interface to exist, not for PHY negotiation.
+dir=/run/network
+pidfile=$dir/eth0-wait.pid
+mkdir -p "$dir" || exit 1
+
+case "$1" in
+ start)
+    if [ -s "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        exit 0
+    fi
+    if [ -s /run/udhcpc.eth0.pid ] && kill -0 "$(cat /run/udhcpc.eth0.pid)" 2>/dev/null; then
+        exit 0
+    fi
+    /sbin/ifup lo || exit 1
+    echo "Ethernet: DHCP will start when the link is ready"
+    "$0" wait-link </dev/null >"$dir/eth0.log" 2>&1 &
+    echo "$!" > "$pidfile"
+    ;;
+ wait-link)
+    trap 'rm -f "$pidfile"' EXIT
+    trap 'exit 0' TERM INT
+    echo "Waiting for eth0"
+    until [ -d /sys/class/net/eth0 ]; do sleep 1; done
+    ip link set eth0 up || { logger -t network "Cannot bring up eth0"; exit 1; }
+    echo "Waiting for Ethernet carrier"
+    while ! grep -qs '^1$' /sys/class/net/eth0/carrier; do
+        sleep 0.2
+    done
+    echo "Ethernet link ready, starting DHCP"
+    /sbin/ifup eth0 || { logger -t network "ifup eth0 failed, see $dir/eth0.log"; exit 1; }
+    ;;
+ stop)
+    if [ -s "$pidfile" ]; then
+        pid=$(cat "$pidfile")
+        if [ -r "/proc/$pid/cmdline" ] && grep -q 'wait-link' "/proc/$pid/cmdline"; then
+            kill "$pid" 2>/dev/null
+            for n in 1 2 3 4 5; do
+                [ -e "$pidfile" ] || break
+                sleep 1
+            done
+        fi
+    fi
+    /sbin/ifdown -a
+    ;;
+ restart|reload)
+    "$0" stop
+    "$0" start
+    ;;
+ *) echo "Usage: $0 {start|stop|restart|reload}"; exit 1 ;;
+esac

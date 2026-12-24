@@ -1,0 +1,8 @@
+#!/bin/sh
+# On a PS reset the GMAC phase may stay at its reset value despite the DT.
+[ "$1" = start ] || exit 0
+[ -s /etc/evm-emmc.cid ] || exit 0
+[ "$(cat /sys/class/block/mmcblk1/device/cid)" = "$(cat /etc/evm-emmc.cid)" ] || exit 0
+[ "$(devmem 0xf8800140)" = 0x00000021 ] || exit 0
+echo "Restoring EVM GMAC phase before DHCP"
+devmem 0xf8800140 32 0x1461

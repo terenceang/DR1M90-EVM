@@ -1,3 +1,7 @@
 *.sh text eol=lf
 *.txt text eol=lf
-*.patch -text
+*.patch -text whitespace=-blank-at-eol,-space-before-tab
+sw/uboot/upstream/* text eol=lf
+sw/buildroot/** text eol=lf
+sw/rootfs/S45ntpd text eol=lf
+*.ppm -text

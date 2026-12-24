@@ -4,16 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-FPGA design plus Linux boot artifacts for the HZ-DR1-EVM board (Anlogic DR1M90GEG400, speed -2: dual Cortex-A35 + FPGA). It gives an HDMI framebuffer (resolution from EDID, 1280x720@60 by default) with the Linux boot console on `tty1`, alongside UART `ttyS0`. `README.md` holds the QSPI/eMMC flashing steps, U-Boot `bootargs` and `inittab` lines.
-
-The only test is `hw/sim/hdmi_tb.v`, a self-checking simulation of `hw/rtl/hdmi` (command in its
-header, needs iverilog). Otherwise verification is TD timing reports and behaviour on the board.
+FPGA design plus Linux boot artifacts for the HZ-DR1-EVM board (Anlogic DR1M90GEG400, speed -2: dual Cortex-A35 + FPGA). It gives an HDMI framebuffer (resolution from EDID, 1280x720@60 by default) with the Linux boot console on `tty1`, alongside UART `ttyS0`. See `README.md` and `docs/board.md`.
 
 ## Layout, build and flash
 
-See `README.md`. `hw/` is the TD project, `sw/` is everything on the ARM cores.
-Build scripts: `hw/build.tcl`, `sw/boot/build.sh`, `sw/linux/build.sh`. They
-all write to `build/`.
+Run `scripts/build-system.ps1` from PowerShell. `docs/build.md` describes the
+individual FPGA, FSBL, upstream U-Boot, kernel and Buildroot steps. Deployment
+images are in `build/system/`. Verify with `tests/test-ps.sh`, `tests/test-fsck.sh`
+and the Icarus Verilog command in `hw/sim/hdmi_tb.v`.
 
 - TD returns exit code 0 on failure and waits for input unless a script ends with
   `exit`. `build.tcl` prints `BUILD OK` or `BUILD FAILED`; timing is in
@@ -29,9 +27,9 @@ all write to `build/`.
   `dmesg -r | grep -E "^<[0-4]>"`.
 - `sw/linux/splash.ppm` is the boot logo; `build.sh` copies it over the kernel's own. Leave
   `drivers/video/logo` out when regenerating the kernel patch.
-- `sw/uboot/hz-dr1-evm.patch` does the same for U-Boot commit `617860886d`. The FSBL
+- `sw/uboot/vendor/hz-dr1-evm.patch` does the same for U-Boot commit `617860886d`. The FSBL
   needs no patch; its board setup comes from `hw/HZ_DR1_B2B.hpf`.
-- The default kernel command line is set in `sw/boot/build.sh`. Saved U-Boot settings
+- The default kernel command line is set in `sw/uboot/upstream/evm.h`. Saved U-Boot settings
   override it.
 - A bitstream change only reaches flash boot after `sw/boot/build.sh` repacks `BOOT.bin`.
 

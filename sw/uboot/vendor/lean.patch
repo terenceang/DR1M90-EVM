@@ -1,0 +1,56 @@
+diff --git a/configs/anlogic_dr1m90_mmc_evb_defconfig b/configs/anlogic_dr1m90_mmc_evb_defconfig
+index 05d2c44934..6ee33a01df 100644
+--- a/configs/anlogic_dr1m90_mmc_evb_defconfig
++++ b/configs/anlogic_dr1m90_mmc_evb_defconfig
+@@ -53,12 +53,9 @@ CONFIG_CMD_MTDPARTS_SPREAD=y
+ CONFIG_CMD_MTDPARTS_SHOW_NET_SIZES=y
+ CONFIG_MTDIDS_DEFAULT="nor1=alspinor"
+ CONFIG_MTDPARTS_DEFAULT="mtdparts=alspinor:7M(boot),128k(scr),128k(env)"
+-CONFIG_CMD_UBI=y
+-CONFIG_CMD_UBI_RENAME=y
+ CONFIG_OF_CONTROL=y
+ CONFIG_ENV_IS_IN_FAT=y
+ CONFIG_ENV_IS_IN_MMC=y
+-CONFIG_ENV_IS_IN_NAND=y
+ CONFIG_ENV_IS_IN_SPI_FLASH=y
+ CONFIG_ENV_FAT_DEVICE_AND_PART=":auto"
+ CONFIG_DM=y
+@@ -78,9 +75,6 @@ CONFIG_MMC_SDHCI_ANLOGIC=y
+ # CONFIG_ANLOGIC_SDHCI_AUTO_TUNING is not set
+ CONFIG_ANLOGIC_SDHCI_MIN_FREQ=400000
+ CONFIG_MTD=y
+-CONFIG_MTD_RAW_NAND=y
+-CONFIG_SYS_NAND_USE_FLASH_BBT=y
+-CONFIG_NAND_ANLOGIC=y
+ CONFIG_DM_SPI_FLASH=y
+ CONFIG_SF_DEFAULT_MODE=0x0
+ CONFIG_SF_DEFAULT_SPEED=25000000
+@@ -135,3 +129,6 @@ CONFIG_TPL_TINY_MEMSET=y
+ CONFIG_ERRNO_STR=y
+ CONFIG_SPL_OF_LIBFDT=y
+ CONFIG_TPL_OF_LIBFDT=y
++# CONFIG_EFI_LOADER is not set
++# CONFIG_CMD_UBI is not set
++# CONFIG_MTD_RAW_NAND is not set
+diff --git a/include/configs/anlogic-common.h b/include/configs/anlogic-common.h
+index 1311e583a2..a2dad6031c 100755
+--- a/include/configs/anlogic-common.h
++++ b/include/configs/anlogic-common.h
+@@ -141,8 +141,6 @@
+ #define BOOT_TARGET_DEVICES(func) \
+ 	func(MMC, mmc, 0) \
+ 	func(MMC, mmc, 1) \
+-	func(UBIFS, ubifs, 0) \
+-	func(NAND, nand, 0) \
+ 	func(QSPI, qspi, 0)
+ 
+ #include <config_distro_bootcmd.h>
+@@ -174,8 +172,6 @@
+ 	"scriptaddr=0x08100000\0" \
+ 	"script_size_f=0x20000\0"	\
+ 	"ramdisk_addr_r=0x13100000\0"  \
+-	"bootubivol=rootfs\0" \
+-	"bootubipart=rootfs\0" \
+ 	BOOTENV \
+ 	"scan_dev_for_boot_part2="                                        \
+ 		"part list ${devtype} ${devnum} -bootable devplist; "     \

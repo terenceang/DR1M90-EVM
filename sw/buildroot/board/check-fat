@@ -1,0 +1,15 @@
+#!/bin/sh
+# Check an unmounted FAT partition. Never modify FAT files automatically.
+set -eu
+case "${1:-}" in
+    /dev/mmcblk1p1|/dev/mmcblk0p1|/dev/sd[a-z][1-9]*) ;;
+    *) echo "Usage: check-fat /dev/mmcblk0p1 or /dev/sda1" >&2; exit 2 ;;
+esac
+[ -b "$1" ] || exit 2
+id=$(cat "/sys/class/block/${1##*/}/dev")
+if ! awk -v id="$id" '$3==id {found=1} END {exit (found || !NR)}' /proc/self/mountinfo; then
+    echo "fsck: refusing mounted $1" >&2
+    exit 2
+fi
+echo "fsck: checking $1 read-only"
+exec /sbin/fsck.fat -n "$1"

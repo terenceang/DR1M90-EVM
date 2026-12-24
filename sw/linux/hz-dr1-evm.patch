@@ -351,7 +351,7 @@ index 2a83cf3c6be7..f192b9066c46 100644
  		} ;
  	} ;
 diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts
-index 5a27013f3952..54a1503b3a3e 100644
+index 5a27013f3952..29257cf7ed99 100644
 --- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts
 +++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dts
 @@ -6,7 +6,7 @@
@@ -375,23 +375,25 @@ index 5a27013f3952..54a1503b3a3e 100644
  	};
  
  	reserved_memory: reserved-memory {
-@@ -143,6 +144,7 @@ spidev@0 {
+@@ -141,7 +142,7 @@ spidev@0 {
+ };
+ 
  &spi0_slave {
- 	slave@0 {
+-	slave@0 {
++	slave {
  		compatible = "rohm,dh2228fv";
-+		reg = <0>;
  		spi-max-frequency = <AL_SPI0_MAX_FREQUENCY>;
  	};
+@@ -159,7 +160,7 @@ spidev@0 {
  };
-@@ -161,6 +163,7 @@ spidev@0 {
+ 
  &spi1_slave {
- 	slave@0 {
+-	slave@0 {
++	slave {
  		compatible = "rohm,dh2228fv";
-+		reg = <0>;
  		spi-max-frequency = <AL_SPI1_MAX_FREQUENCY>;
  	};
- };
-@@ -170,7 +173,7 @@ &eqos0 {
+@@ -170,7 +171,7 @@ &eqos0 {
  };
  
  &eqos1 {
@@ -401,7 +403,7 @@ index 5a27013f3952..54a1503b3a3e 100644
  
  &usb_otg0 {
 diff --git a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi
-index 5267c83daed6..27c652528939 100644
+index 5267c83daed6..b88a54e1d9d2 100644
 --- a/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi
 +++ b/arch/arm64/boot/dts/anlogic/anlogic-dr1m90.dtsi
 @@ -465,7 +465,7 @@ eqos0: ethernet0@F8100000 {
@@ -423,7 +425,8 @@ index 5267c83daed6..27c652528939 100644
 +					phase-1000M = <0x1461>;
  				};
  
- 				eth_phy1: ethernet-phy@1 {
+-				eth_phy1: ethernet-phy@1 {
++				eth_phy1: ethernet-phy@7 {
  					/* Motorcomm YT8531 (0x4f51e91b) */
 -					reg = <0>;
 +					reg = <7>;
@@ -432,8 +435,8 @@ index 5267c83daed6..27c652528939 100644
  					cfg_ctrl_gbe = <0xf8800140>;
 -					phase-100M = <0x0D>;
 -					phase-1000M = <0x18>;
-+					phase-100M = <0x1461>;
-+					phase-1000M = <0x621>;
++					phase-100M = <0x51>;
++					phase-1000M = <0x51>;
  				};
  			};
  		};
@@ -1120,6 +1123,85 @@ index 72f7409023ef..7fe8d8f75000 100644
  	return 0;
  }
  early_initcall(anl_display_ver);
+diff --git a/drivers/usb/storage/uas-detect.h b/drivers/usb/storage/uas-detect.h
+index d73282c0ec50..7830c914def3 100644
+--- a/drivers/usb/storage/uas-detect.h
++++ b/drivers/usb/storage/uas-detect.h
+@@ -1,4 +1,5 @@
+ /* SPDX-License-Identifier: GPL-2.0 */
++#include <linux/of.h>
+ #include <linux/usb.h>
+ #include <linux/usb/hcd.h>
+ #include "usb.h"
+@@ -137,7 +138,11 @@ static int uas_use_uas_driver(struct usb_interface *intf,
+ 		return 0;
+ 	}
+ 
+-	if (udev->bus->sg_tablesize == 0) {
++	/* The DR1M90 DWC2 port uses linear UAS data URBs at high speed. */
++	if (!udev->bus->sg_tablesize &&
++	    !(IS_ENABLED(CONFIG_ANLOGIC_SOC) && IS_ENABLED(CONFIG_ARM64) &&
++	      udev->speed == USB_SPEED_HIGH &&
++	      of_device_is_compatible(udev->bus->controller->of_node, "snps,dwc2"))) {
+ 		dev_warn(&udev->dev,
+ 			"The driver for the USB controller %s does not support scatter-gather which is\n",
+ 			hcd->driver->description);
+diff --git a/drivers/usb/storage/uas.c b/drivers/usb/storage/uas.c
+index b565c1eb84b3..6c298767cc29 100644
+--- a/drivers/usb/storage/uas.c
++++ b/drivers/usb/storage/uas.c
+@@ -457,8 +457,13 @@ static struct urb *uas_alloc_data_urb(struct uas_dev_info *devinfo, gfp_t gfp,
+ 			  uas_data_cmplt, cmnd);
+ 	if (devinfo->use_streams)
+ 		urb->stream_id = cmdinfo->uas_tag;
+-	urb->num_sgs = udev->bus->sg_tablesize ? sdb->table.nents : 0;
+-	urb->sg = sdb->table.sgl;
++	if (udev->bus->sg_tablesize) {
++		urb->num_sgs = sdb->table.nents;
++		urb->sg = sdb->table.sgl;
++	} else if (sdb->length) {
++		/* ARM64 direct map. Let usbcore map one linear buffer for DMA. */
++		urb->transfer_buffer = sg_virt(sdb->table.sgl);
++	}
+  out:
+ 	return urb;
+ }
+@@ -638,6 +643,15 @@ static int uas_queuecommand_lck(struct scsi_cmnd *cmnd)
+ 	unsigned long flags;
+ 	int idx, err;
+ 
++	/* Never submit a partial or non-contiguous payload to a linear HCD. */
++	if (!devinfo->udev->bus->sg_tablesize && scsi_bufflen(cmnd) &&
++	    (scsi_sg_count(cmnd) != 1 ||
++	     scsi_sglist(cmnd)->length < scsi_bufflen(cmnd))) {
++		set_host_byte(cmnd, DID_ERROR);
++		scsi_done(cmnd);
++		return 0;
++	}
++
+ 	/* Re-check scsi_block_requests now that we've the host-lock */
+ 	if (cmnd->device->host->host_self_blocked)
+ 		return SCSI_MLQUEUE_DEVICE_BUSY;
+@@ -964,7 +978,8 @@ static int uas_configure_endpoints(struct uas_dev_info *devinfo)
+ 					    usb_endpoint_num(&eps[3]->desc));
+ 
+ 	if (udev->speed < USB_SPEED_SUPER) {
+-		devinfo->qdepth = 32;
++		/* Reserve two tags as usual, limit DWC2 to two active commands. */
++		devinfo->qdepth = udev->bus->sg_tablesize ? 32 : 4;
+ 		devinfo->use_streams = 0;
+ 	} else {
+ 		devinfo->qdepth = usb_alloc_streams(devinfo->intf, eps + 1,
+@@ -1011,7 +1026,8 @@ static int uas_probe(struct usb_interface *intf, const struct usb_device_id *id)
+ 	shost->max_id = 1;
+ 	shost->max_lun = 256;
+ 	shost->max_channel = 0;
+-	shost->sg_tablesize = udev->bus->sg_tablesize;
++	/* The existing PAGE_SIZE boundary keeps linear requests within a page. */
++	shost->sg_tablesize = udev->bus->sg_tablesize ?: 1;
+ 
+ 	devinfo = (struct uas_dev_info *)shost->hostdata;
+ 	devinfo->intf = intf;
 diff --git a/drivers/video/fbdev/Kconfig b/drivers/video/fbdev/Kconfig
 index 956caf0f5140..ca579ffe6ab8 100644
 --- a/drivers/video/fbdev/Kconfig

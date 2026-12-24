@@ -1,0 +1,16 @@
+#!/bin/sh
+case "$1" in
+ start)
+    grep -Eq '(^| )root=/dev/mmcblk1p2( |$)' /proc/cmdline || exit 0
+    exec >/run/fsck-fat.log 2>&1
+    if ! grep -q ' /mnt/mmcblk1p1 ' /proc/mounts; then
+        if /sbin/check-fat /dev/mmcblk1p1; then
+            mount -t vfat -o ro,nodev,nosuid,noexec /dev/mmcblk1p1 /mnt/mmcblk1p1
+        else
+            echo 'fsck: boot FAT needs attention; left unmounted'
+        fi
+    fi
+    ;;
+ stop)
+    if grep -q ' /mnt/mmcblk1p1 ' /proc/mounts; then umount /mnt/mmcblk1p1; fi ;;
+esac

@@ -16,118 +16,78 @@ the serial port (`ttyS0`).
 | Audio | no, video only (DVI signalling) |
 | CEC, ARC | no, not wired to the chip on this board |
 
-## Layout
+## Build the complete system
 
-```
-hw/                 FPGA project for Tang Dynasty (TD)
-  HZ_DR1_B2B.al     project file
-  build.tcl         command-line build
-  program.tcl       load over JTAG
-  rtl/              system_top.v and the HDMI output (rtl/hdmi)
-  constraints/      pins and timing
-  sim/              self-checking simulation of rtl/hdmi
-  design_0/         block design: ARM system, VDMA, video clocks, camera, GPIO, I2C
-  ip_repo/          custom IP
-sw/
-  boot/             builds FSBL, U-Boot, BOOT.bin and the boot script
-  fsbl/             notes on the FSBL
-  uboot/            U-Boot patch
-  linux/            kernel build script, kernel patch, apps
-clean.sh            clean, or full clean with --all
-build/              everything you flash ends up here (not in git)
+This base targets the **1 GiB HZ-DR1-EVM**. Run from PowerShell at the repository root.
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File scripts\build-system.ps1
 ```
 
-## You need
+The first Buildroot run prompts for a root password. The command rebuilds the FPGA,
+checks timing, compiles the processor software, and verifies the files in
+`build/system/`. It leaves the board untouched.
 
-- Windows: TD 6.2.1 SP1 (build 178840) with a licence, from Anlogic.
-- Linux or WSL, with `git`, `unzip`, `lz4`, `u-boot-tools` and the usual kernel build
-  packages (`build-essential bison flex bc libssl-dev`).
-- The board vendor's SDK V1.1, unpacked on a Linux file system. It is not in this
-  repository. The scripts only read it.
+| Component | Source |
+|---|---|
+| FPGA | `hw/HZ_DR1_B2B.al` and `hw/HZ_DR1_B2B.hpf`, TD 6.2.1 SP1 |
+| FSBL | Anlogic SDK V1.1, `49f82c5`, UART0 |
+| U-Boot | Upstream 2026.10, local DR1M90 port and Anlogic SDK_2026.02 drivers |
+| Linux | Anlogic 6.1.111-rt42 at `799180e4dc84` plus the EVM patch, standard preemption |
+| Root filesystem | Buildroot 2025.02.21, Cortex-A35, Bootlin AArch64 glibc |
 
-This is for the 1 GB board. The DDR settings come from `hw/HZ_DR1_B2B.hpf`.
+Install licensed Tang Dynasty on Windows and the vendor SDK on the WSL Ubuntu
+filesystem at `~/dr1m90_sdk/sdk`. See [build requirements and individual commands](docs/build.md)
+for other locations, dependencies and how to change the sources. FD 2025.7 includes
+the JTAG tools for deployment. The build uses the SDK's Linux bootgen.
 
-## Build
+| File in `build/system/` | Destination |
+|---|---|
+| `BOOT.bin` | QSPI offset 0, includes FSBL, FPGA and upstream U-Boot |
+| `kernel.bin` and `dtb.bin` | FAT partition 1 of eMMC |
+| `rootfs.ext2.gz` | Compressed 2 GiB ext4 partition image for eMMC partition 2 |
+| `rootfs.cpio.gz` and `rootfs.uimg` | RAM root filesystem for testing |
+| `check.uimg` | Optional offline checker, built with `-EmmcCid` |
+| `SHA256SUMS` | Checksums of the deployment files |
 
-1. FPGA, on Windows from `hw/`:
+See [boot, recovery and storage](docs/board.md) before installing images. Preserve the
+partition table, data partition and removable media. The vendor root filesystem has
+[separate setup instructions](docs/vendor-rootfs.md).
 
-   ```
-   <TD>\bin\td_commands_prompt.exe build.tcl
-   ```
+## Start a new project
 
-   Timing results are in `build/HZ_DR1_B2B_phy.ts`; negative numbers mean a violation.
+| Path | What belongs here |
+|---|---|
+| `hw/` | Tang Dynasty project, block design, constraints, IP, RTL, simulation and JTAG script |
+| `sw/boot/` and `sw/fsbl/` | Boot image packaging and first-stage loader |
+| `sw/uboot/` | Upstream board support and vendor fallback profiles |
+| `sw/linux/` | Kernel build, device tree and driver patch, boot splash |
+| `sw/buildroot/` | Board init scripts, configuration and optional early filesystem check |
+| `sw/rootfs/` | Login and time services shared with the vendor root filesystem |
+| `sw/apps/` | ARM applications including the framebuffer example |
+| `scripts/` and `tests/` | Host build commands and verification |
+| `build/` | Generated files, ignored by Git |
 
-2. FSBL, U-Boot and `BOOT.bin`, on Linux:
+Keep application code under `sw/apps/` and add project-specific hardware to `hw/rtl/`.
+Update the TD project file when adding RTL. Export the HPF again if the processor
+configuration changes. Keep PL addresses, interrupts, Linux device tree and drivers
+in sync. Use a separate `-BuildrootWork` path for each derived project to isolate its
+packages and root password.
 
-   ```
-   sw/boot/build.sh <sdk dir>
-   ```
-
-3. Kernel and device tree, on Linux:
-
-   ```
-   sw/linux/build.sh <sdk dir>
-   ```
-
-| File in `build/` | Contents | Goes to |
-|---|---|---|
-| `BOOT.bin` | FSBL, FPGA design, U-Boot | QSPI `0x000000` |
-| `boot.scr` | commands that load Linux | QSPI `0x500000` |
-| `kernel.bin`, `dtb.bin` | Linux | eMMC partition 1 |
-
-`./clean.sh` removes `build/` and the FPGA run files. `./clean.sh --all`, run on Linux,
-also removes the FSBL, U-Boot and kernel work directory, for a build from nothing.
-
-The root filesystem is the vendor's, on eMMC partition 2.
+For the local [vendor reference](vendor/HZ-DR1_EVM_Reference.lnk), run
+`powershell.exe -ExecutionPolicy Bypass -File scripts\link-reference.ps1` once per
+checkout. This creates an Explorer shortcut to the sibling `HZ-DR1_EVM_Reference`
+folder. The reference is read-only by convention and stays outside Git.
 
 ## Try the FPGA design without flashing
 
-Start `<TD>\bin\hwserver.exe -r -s 5555`, then run
-`td_commands_prompt.exe program.tcl` from `hw/`. It lasts until the next power cycle.
+Use `hw/program.tcl` with TD's hwserver in JTAG boot mode with Linux stopped.
+Reloading active hardware beneath Linux drivers can hang the board.
 
-## Flash
+## USB storage
 
-Back up `/dev/mtd0` (QSPI) and eMMC partition 1 first.
-
-1. Copy `BOOT.bin`, `boot.scr`, `kernel.bin` and `dtb.bin` to `/mnt/mmcblk1p1/` on the
-   board, then run `sync`.
-2. Restart with the serial console open (115200 8N1), press a key to stop at the
-   U-Boot prompt, and enter:
-
-   ```text
-   sf probe 0 0 0
-   load mmc 1:1 0x10000000 BOOT.bin
-   sf erase 0x0 0x500000
-   sf write 0x10000000 0x0 ${filesize}
-   load mmc 1:1 0x10000000 boot.scr
-   sf erase 0x500000 0x20000
-   sf write 0x10000000 0x500000 ${filesize}
-   sf erase 0x520000 0x20000
-   reset
-   ```
-
-   The last erase clears saved U-Boot settings, so the ones built into this U-Boot
-   are used.
-3. For a login on both HDMI and serial, `/etc/inittab` needs:
-
-   ```text
-   console::respawn:/sbin/getty -L console 0 vt100
-   ttyS0::respawn:/sbin/getty -L ttyS0 115200 vt100
-   ```
-
-4. Copy `sw/linux/automount.sh` over `/etc/init.d/automount.sh` (keep it executable). The
-   vendor's version prints "Can't open blockdev" at boot, and could delete files on a
-   drive if unmounting it failed.
-
-5. Add `denyinterfaces can*` to `/etc/dhcpcd.conf`. Without it the network service tries to
-   start the CAN ports, which logs an error for each.
-
-6. Copy `sw/linux/login.sh` to `/etc/profile.d/`. At login it shows the board's IP address,
-   the last login and the system state. On the HDMI screen it also removes the boot splash
-   and gives its lines back to the console.
-
-7. The vendor's `/etc/network/interfaces` gives `eth0` a fixed address, 192.168.1.194, on top
-   of the one from DHCP. Delete its `eth0` lines to use DHCP only.
+The Linux base supports UAS on the high-speed DWC2 port and standard USB
+mass storage. See [USB verification](docs/board.md#usb-storage) for a read-only test.
 
 ## Boot splash
 
@@ -153,7 +113,7 @@ cat /sys/class/graphics/fb0/modes
 fbset -g 1024 768 1024 768 24
 ```
 
-Force it at boot by adding this to `bootargs` in `sw/boot/build.sh`, or in U-Boot:
+Force it at boot by adding this to `bootargs` in `sw/uboot/upstream/evm.h`, or in U-Boot:
 
 ```
 anlogic_vdmafb.mode=1024x768
@@ -171,34 +131,12 @@ To add a mode, add a line to `vdmafb_modes` in `drivers/video/fbdev/anlogic-vdma
 
 `/dev/fb0` holds three frames, one above the other (`yres_virtual` is 3 x `yres`). Draw in
 a hidden frame, show it with `FBIOPAN_DISPLAY` (`yoffset` = frame number x `yres`), then
-call `FBIO_WAITFORVSYNC`. `sw/linux/apps/fbtest/fbtest.c` is an example and a test:
+call `FBIO_WAITFORVSYNC`. `sw/apps/fbtest/fbtest.c` is an example and a test:
 
 ```
 aarch64-linux-gnu-gcc -O2 -Wall -static fbtest.c -o fbtest
 ./fbtest 10        # moving bar for 10 seconds, then the measured frame rate
 ```
-
-## Clock
-
-Linux sets its time from the board's RTC (PCF8563, `/dev/rtc0`) at boot. The vendor's root
-filesystem has no internet time sync. To add it, on Linux:
-
-```
-sw/linux/ntp/build.sh <sdk dir>
-```
-
-Copy `build/ntpd` to `/usr/sbin/ntpd` and `sw/linux/ntp/S45ntpd` to `/etc/init.d/` on the
-board, make both executable, and restart. It then corrects the clock whenever the network
-is up, and saves the time to the RTC. The servers are listed in `S45ntpd`.
-
-To set both clocks by hand, in UTC:
-
-```
-date -u -s "2026-01-31 12:00:00" && hwclock -u -w
-```
-
-The time zone is UTC. To change it, copy a zone file from a Linux PC, for example
-`/usr/share/zoneinfo/Europe/Paris`, to `/etc/localtime` on the board.
 
 ## Camera
 

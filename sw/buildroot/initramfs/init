@@ -1,0 +1,60 @@
+#!/bin/sh
+# Early userspace for the DR1M90 eMMC boot path only.
+export PATH=/bin:/sbin
+export LC_ALL=C
+export LD_LIBRARY_PATH=/lib
+
+halt_check() {
+    echo "fsck: $*; stopping before root mount. Use serial recovery."
+    sync
+    while :; do sleep 60; done
+}
+
+mount -t devtmpfs devtmpfs /dev || halt_check devtmpfs
+exec </dev/console >/dev/ttyS0 2>&1
+mount -t proc proc /proc || halt_check proc
+mount -t sysfs sysfs /sys || halt_check sysfs
+mount -t tmpfs -o size=32m tmpfs /tmp || halt_check tmpfs
+
+root=/dev/mmcblk1p2
+case " $(cat /proc/cmdline) " in
+    *" root=$root "*) ;;
+    *) halt_check "unexpected root device" ;;
+esac
+tries=0
+while [ ! -b "$root" ]; do
+    [ "$tries" -lt 100 ] || halt_check "eMMC unavailable"
+    sleep 0.1
+    tries=$((tries+1))
+done
+[ -s /etc/emmc.cid ] && [ "$(cat /sys/class/block/mmcblk1/device/cid)" = "$(cat /etc/emmc.cid)" ] ||
+    halt_check "unrecognized eMMC"
+
+check_ext() {
+    echo "fsck: checking $1 offline"
+    e2fsck -p "$1" </dev/null
+    rc=$?
+    case $rc in
+        0|1) echo "fsck: $1 passed (status $rc)" ;;
+        2|3) sync; reboot -f; halt_check "reboot required" ;;
+        *) return "$rc" ;;
+    esac
+}
+
+check_ext "$root" || halt_check "root needs manual inspection (status $?)"
+data=/dev/mmcblk1p3
+uuid=$(cat /etc/data.uuid)
+if [ -n "$uuid" ] && [ -b "$data" ] && blkid "$data" | grep -qi " UUID=\"$uuid\""; then
+    check_ext "$data" || echo "fsck: data needs manual inspection; leaving it unmounted"
+fi
+
+mount -t ext4 -o ro,noatime "$root" /newroot || halt_check "root mount failed"
+[ -x /newroot/linuxrc ] || halt_check "missing linuxrc"
+echo "fsck: handing off to Buildroot"
+umount /tmp
+umount /sys
+umount /proc
+exec >/dev/console 2>&1
+mount -o move /dev /newroot/dev || halt_check "cannot transfer devtmpfs"
+unset LD_LIBRARY_PATH
+exec switch_root /newroot /linuxrc

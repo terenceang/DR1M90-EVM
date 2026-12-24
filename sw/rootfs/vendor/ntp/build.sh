@@ -1,11 +1,11 @@
 #!/bin/bash
 # Build ntpd, the BusyBox NTP client, from the BusyBox source in the DR1M90 SDK V1.1.
-#   sw/linux/ntp/build.sh <sdk dir> [work dir]
+#   sw/rootfs/vendor/ntp/build.sh <sdk dir> [work dir]
 # Writes build/ntpd. The vendor's BusyBox on the board was built without it.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 sdk=$(cd "${1:?usage: build.sh <sdk dir> [work dir]}" && pwd)
-out=$(cd "$here/../../.." && pwd)/build
+out=$(cd "$here/../../../.." && pwd)/build
 work=${2:-$HOME/dr1m90-evm-build}
 
 mkdir -p "$work" "$out"
